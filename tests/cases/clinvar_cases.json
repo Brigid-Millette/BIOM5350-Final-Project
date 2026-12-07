@@ -38,7 +38,7 @@
     {"id": "variant_not_found", "gene": "ASS1", "disease": "Citrullinemia type I", "variant": "c.999G>A",
      "error": ["could not be found"]},
     {"id": "variant_under_other_disease", "gene": "ASS1", "disease": "Citrullinemia type I", "variant": "c.700C>T",
-     "error": ["could not be found", "Hypothetical ASS1 disorder"]}
+     "error": ["could not be found", "Hypothetical ASS1 disorder"]},
     {"id": "variant_conflicting_warns", "gene": "ASS1", "disease": "Citrullinemia type I", "variant": "c.470G>A",
     "warnings_contain": ["Conflicting classifications"], "first_row": {"variant_key": "9-130466774-G-A"}}
   ],
