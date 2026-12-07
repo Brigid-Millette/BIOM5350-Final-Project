@@ -23,13 +23,25 @@ GENOME_FASTA = DATA_DIR / "genome" / "hg38.fa"   # TBD (Phase III): source/forma
 MAX_N = 50      # hard upper limit on "top n variants"
 WARN_N = 20     # n above this triggers a confirmation warning
 
-# External data access (TBD, Phase II: all values provisional)
-NCBI_EMAIL = os.environ.get("NCBI_EMAIL", "")        # set in your shell, not in code
-NCBI_API_KEY = os.environ.get("NCBI_API_KEY", "")    # optional; raises rate limit
-REQUEST_DELAY_SECONDS = 0.4     # pause between requests to avoid server errors
+# External data access
+CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "unknown")   # set in your shell
+USER_AGENT = f"editing_screen_designer (contact: {CONTACT_EMAIL})"
 REQUEST_TIMEOUT_SECONDS = 30
-MAX_RETRIES = 3
-CACHE_MAX_AGE_DAYS = 30         # re-download cached database files after this
+MAX_RETRIES = 3                  # retries use exponential backoff (2, 4, 8 s)
+CACHE_MAX_AGE_DAYS = 30          # TBD: gnomAD cache (ClinVar uses the HEAD check)
+
+# ClinVar bulk file
+CLINVAR_URL = "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz"
+CLINVAR_RAW_PATH = CACHE_DIR / "variant_summary.txt.gz"   # deleted after processing
+CLINVAR_SLIM_PATH = CACHE_DIR / "clinvar_slim.tsv.gz"
+CLINVAR_META_PATH = CACHE_DIR / "clinvar_meta.json"
+CLINVAR_KEEP_RAW = False         # True keeps the 458 MB download
+CLINVAR_CHUNK_ROWS = 200_000
+CLINVAR_CLASSIFICATIONS = [      # ClinicalSignificance values counted as P/LP
+    "Pathogenic",
+    "Likely pathogenic",
+    "Pathogenic/Likely pathogenic",
+]
 
 # DNA context extraction
 # Base editing: variant at g3-g9 of a 20-nt protospacer plus a 3-nt PAM needs at
