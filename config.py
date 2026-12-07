@@ -8,9 +8,6 @@ and never hard-code values.
 import os
 from pathlib import Path
 
-import sys
-print(sys.argv)
-
 config_checked = False
 
 # Paths
