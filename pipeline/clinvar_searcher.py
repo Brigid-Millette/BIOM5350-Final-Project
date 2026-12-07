@@ -9,7 +9,7 @@ single requested variant (variant mode).
 User-input problems raise ValueError (message is user-facing).
 Cache/network problems raise RuntimeError.
 """
-
+import csv
 import difflib
 import json
 import os
@@ -26,9 +26,7 @@ import pandas as pd
 
 import config
 
-# ---------------------------------------------------------------------------
 # Constants
-# ---------------------------------------------------------------------------
 RAW_COLUMNS = [
     "Type", "Name", "GeneSymbol", "ClinicalSignificance", "PhenotypeList",
     "Assembly", "Chromosome", "ReviewStatus", "NumberSubmitters",
@@ -49,7 +47,7 @@ OUTPUT_COLUMNS = [
 SNV_TYPE = "single nucleotide variant"
 ASSEMBLY = "GRCh38"
 GENE_DELIM = ";"
-CONDITION_DELIM = ";"                      # VERIFY against real rows
+CONDITION_DELIM = "|"                      
 IGNORED_CONDITIONS = {"not provided", "not specified"}
 SCOPE_CONSEQUENCES = {"missense", "nonsense"}
 
@@ -60,9 +58,7 @@ SNV_C_RE = r"c\.[1-9]\d*[ACGT]>[ACGT]"
 PROTEIN_RE = re.compile(r"^p\.([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2}|\*|=|\?)$")
 COMPLEMENT = str.maketrans("ACGT", "TGCA")
 
-# ---------------------------------------------------------------------------
 # Messages
-# ---------------------------------------------------------------------------
 MSG_GENE_NOT_FOUND = ("Error! Gene '{gene}' does not match any gene symbol in "
                       "ClinVar.{hint}")
 MSG_DISEASE_NOT_FOUND = (
@@ -93,9 +89,7 @@ WARN_CLASSIFICATION = ("Variant identified in ClinVar as {classification}, not "
                        "pathogenic and/or likely pathogenic.")
 
 
-# ---------------------------------------------------------------------------
 # Pure parsing helpers
-# ---------------------------------------------------------------------------
 def classify_protein_change(p):
     """Protein change string (e.g. 'p.Gly39Arg') -> consequence category."""
     if not isinstance(p, str) or not p.strip():
@@ -161,9 +155,7 @@ def _split_conditions(value):
     return [c.strip() for c in value.split(CONDITION_DELIM) if c.strip()]
 
 
-# ---------------------------------------------------------------------------
 # Cache: freshness check, download, slim build
-# ---------------------------------------------------------------------------
 def _headers():
     return {"User-Agent": config.USER_AGENT}
 
@@ -196,7 +188,7 @@ def _build_slim_cache(raw_path, remote_last_modified):
     reader = pd.read_csv(
         raw_path, sep="\t", dtype=str, keep_default_na=False,
         usecols=RAW_COLUMNS, chunksize=config.CLINVAR_CHUNK_ROWS,
-        compression="gzip")
+        compression="gzip", quoting=csv.QUOTE_NONE)
     slim = pd.concat((slim_from_chunk(chunk) for chunk in reader),
                      ignore_index=True)
 
@@ -275,9 +267,7 @@ def ensure_clinvar_cache():
     return _download_and_build(remote), "rebuilt"
 
 
-# ---------------------------------------------------------------------------
 # Loaded data + indexes
-# ---------------------------------------------------------------------------
 @dataclass
 class ClinVarData:
     df: pd.DataFrame
@@ -314,9 +304,7 @@ def load_clinvar():
     return ClinVarData.from_slim(df, meta)
 
 
-# ---------------------------------------------------------------------------
 # Gene / disease validation
-# ---------------------------------------------------------------------------
 def _hint(query, candidates, k=5):
     """candidates: normalized -> display. Returns ' Did you mean: ...?' or ''."""
     names = list(candidates)
@@ -369,9 +357,7 @@ def _format(df, disease):
     return out[OUTPUT_COLUMNS].reset_index(drop=True)
 
 
-# ---------------------------------------------------------------------------
 # Searches
-# ---------------------------------------------------------------------------
 def search_top_variants(inputs, data):
     """All P/LP missense/nonsense SNVs for gene+disease, ordered by number of
     ClinVar submitters (descending). Returns (DataFrame, warnings)."""

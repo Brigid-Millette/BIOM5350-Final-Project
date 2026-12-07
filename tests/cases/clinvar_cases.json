@@ -1,0 +1,53 @@
+{
+  "classify": [
+    {"input": "p.Gly39Arg",  "expect": "missense"},
+    {"input": "p.Arg12Ter",  "expect": "nonsense"},
+    {"input": "p.Arg12*",    "expect": "nonsense"},
+    {"input": "p.Leu100=",   "expect": "synonymous"},
+    {"input": "p.Ter200Arg", "expect": "stop_lost"},
+    {"input": "p.Met1?",     "expect": "unknown_effect"},
+    {"input": "p.Gly167fs",  "expect": "other"},
+    {"input": "",            "expect": "no_protein_change"}
+  ],
+
+  "slim": {"variation_ids": ["1001", "1002", "1003", "1004", "1005", "1008", "1009", "1010", "6324", "6325", "6326"]},
+
+  "search": [
+    {"id": "top_n_ok", "gene": "ass1", "disease": "CITRULLINEMIA  type i", "n": 10,
+     "hgvs_c": ["c.539G>A", "c.34C>T", "c.40G>A", "c.1168G>A", "c.115G>C"],
+     "first_row": {"strand": "+", "disease": "Citrullinemia type I", "chromosome": "9"}},
+    {"id": "top_n_gene_not_found", "gene": "ASS2", "disease": "Citrullinemia type I", "n": 5,
+     "error": ["does not match any gene symbol", "ASS1"]},
+    {"id": "top_n_disease_not_found_with_hint", "gene": "ASS1", "disease": "citrullinemia type 1", "n": 5,
+     "error": ["does not match any condition", "Citrullinemia type I"]},
+    {"id": "top_n_pair_not_linked", "gene": "TESTM", "disease": "Citrullinemia type I", "n": 5,
+     "error": ["no records linking", "Testmia type 1"]},
+    {"id": "top_n_no_plp_variants", "gene": "ASS1", "disease": "uncertain disorder", "n": 5,
+     "error": ["no pathogenic/likely pathogenic"]},
+
+    {"id": "variant_ok", "gene": "ASS1", "disease": "Citrullinemia type I", "variant": "c.1168G>A",
+     "hgvs_c": ["c.1168G>A"],
+     "first_row": {"chromosome": "9", "position": 130000100, "ref": "G", "alt": "A",
+                   "variant_key": "9-130000100-G-A", "genome_build": "GRCh38"}},
+    {"id": "variant_minus_strand", "gene": "TESTM", "disease": "Testmia type 1", "variant": "c.50C>T",
+     "first_row": {"strand": "-", "variant_key": "1-5000-G-A"}},
+    {"id": "variant_vus_warns", "gene": "ASS1", "disease": "Citrullinemia type I", "variant": "c.400C>T",
+     "warnings_contain": ["Uncertain significance"]},
+    {"id": "variant_synonymous_rejected", "gene": "ASS1", "disease": "Citrullinemia type I", "variant": "c.300A>G",
+     "error": ["does not change the amino acid"]},
+    {"id": "variant_not_found", "gene": "ASS1", "disease": "Citrullinemia type I", "variant": "c.999G>A",
+     "error": ["could not be found"]},
+    {"id": "variant_under_other_disease", "gene": "ASS1", "disease": "Citrullinemia type I", "variant": "c.700C>T",
+     "error": ["could not be found", "Hypothetical ASS1 disorder"]}
+    {"id": "variant_conflicting_warns", "gene": "ASS1", "disease": "Citrullinemia type I", "variant": "c.470G>A",
+    "warnings_contain": ["Conflicting classifications"], "first_row": {"variant_key": "9-130466774-G-A"}}
+  ],
+
+  "cache": [
+    {"id": "current",          "remote": "Mon, 30 Nov", "cached": "Mon, 30 Nov", "expect": "cache_current"},
+    {"id": "newer_remote",     "remote": "Mon, 07 Dec", "cached": "Mon, 30 Nov", "expect": "rebuilt"},
+    {"id": "no_cache",         "remote": "Mon, 30 Nov", "cached": null,          "expect": "rebuilt"},
+    {"id": "offline_has_cache","remote": null,          "cached": "Mon, 30 Nov", "expect": "cache_offline"},
+    {"id": "offline_no_cache", "remote": null,          "cached": null,          "expect": "error"}
+  ]
+}
