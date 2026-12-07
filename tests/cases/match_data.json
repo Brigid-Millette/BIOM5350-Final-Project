@@ -1,0 +1,17 @@
+{
+  "clinvar": [
+    {"variant_key": "9-100-G-A", "position": 100, "num_submitters": 10, "hgvs_c": "c.10G>A"},
+    {"variant_key": "9-200-G-A", "position": 200, "num_submitters": 5,  "hgvs_c": "c.20G>A"},
+    {"variant_key": "9-300-G-A", "position": 300, "num_submitters": 8,  "hgvs_c": "c.30G>A"},
+    {"variant_key": "9-400-G-A", "position": 400, "num_submitters": 3,  "hgvs_c": "c.40G>A"},
+    {"variant_key": "9-500-G-A", "position": 500, "num_submitters": 7,  "hgvs_c": "c.50G>A"},
+    {"variant_key": "9-600-G-A", "position": 600, "num_submitters": 9,  "hgvs_c": "c.60G>A"}
+  ],
+  "gnomad": [
+    {"variant_key": "9-100-G-A", "ac": 1,  "an": 1000, "hgvs_c": "c.10G>A"},
+    {"variant_key": "9-200-G-A", "ac": 10, "an": 1000, "hgvs_c": "c.20G>A"},
+    {"variant_key": "9-300-G-A", "ac": 0,  "an": 1000, "hgvs_c": "c.30G>A"},
+    {"variant_key": "9-400-G-A", "ac": 20, "an": 2000, "hgvs_c": "c.40G>A"},
+    {"variant_key": "9-999-G-A", "ac": 5,  "an": 1000, "hgvs_c": "c.99G>A"}
+  ]
+}

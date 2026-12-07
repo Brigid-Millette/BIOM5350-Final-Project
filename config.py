@@ -20,7 +20,7 @@ GENOME_BUILD = "GRCh38"
 GENOME_FASTA = DATA_DIR / "genome" / "hg38.fa"   # TBD (Phase III): source/format
 
 # User input limits (Phase I)
-MAX_N = 50      # hard upper limit on "top n variants"
+MAX_N = 250      # hard upper limit on "top n variants"
 WARN_N = 20     # n above this triggers a confirmation warning
 
 # External data access

@@ -1,0 +1,46 @@
+{
+  "match": [
+    {"id": "all_ten_requested_gets_everything",
+     "n": 10,
+     "order": ["9-200-G-A", "9-400-G-A", "9-100-G-A", "9-300-G-A", "9-600-G-A", "9-500-G-A"],
+     "basis": ["RANK_GNOMAD", "RANK_GNOMAD", "RANK_GNOMAD", "RANK_GNOMAD_ZERO", "RANK_UNMATCHED", "RANK_UNMATCHED"],
+     "in_gnomad": [true, true, true, true, false, false],
+     "warnings_contain": ["appended", "allele count 0", "only 6 variant"]},
+
+    {"id": "n_equals_matched_no_append",
+     "n": 4,
+     "order": ["9-200-G-A", "9-400-G-A", "9-100-G-A", "9-300-G-A"],
+     "basis": ["RANK_GNOMAD", "RANK_GNOMAD", "RANK_GNOMAD", "RANK_GNOMAD_ZERO"],
+     "in_gnomad": [true, true, true, true],
+     "warnings_contain": ["allele count 0"],
+     "warnings_exclude": ["appended"]},
+
+    {"id": "n_one_past_matched_appends_highest_submitters",
+     "n": 5,
+     "order": ["9-200-G-A", "9-400-G-A", "9-100-G-A", "9-300-G-A", "9-600-G-A"],
+     "basis": ["RANK_GNOMAD", "RANK_GNOMAD", "RANK_GNOMAD", "RANK_GNOMAD_ZERO", "RANK_UNMATCHED"],
+     "in_gnomad": [true, true, true, true, false],
+     "warnings_contain": ["1 ClinVar variant(s) with no gnomAD record were appended"]},
+
+    {"id": "truncates_to_n",
+     "n": 3,
+     "order": ["9-200-G-A", "9-400-G-A", "9-100-G-A"],
+     "basis": ["RANK_GNOMAD", "RANK_GNOMAD", "RANK_GNOMAD"],
+     "in_gnomad": [true, true, true],
+     "warnings_exclude": ["appended", "allele count 0", "only"]},
+
+    {"id": "frequency_tie_broken_by_submitters",
+     "n": 2,
+     "order": ["9-200-G-A", "9-400-G-A"],
+     "basis": ["RANK_GNOMAD", "RANK_GNOMAD"],
+     "in_gnomad": [true, true]},
+
+    {"id": "gene_not_in_gnomad_fallback",
+     "gnomad": false, "n": 4,
+     "order": ["9-100-G-A", "9-600-G-A", "9-300-G-A", "9-500-G-A"],
+     "basis": ["RANK_FALLBACK", "RANK_FALLBACK", "RANK_FALLBACK", "RANK_FALLBACK"],
+     "in_gnomad": [false, false, false, false],
+     "warnings_contain": ["Secondary ranking method"],
+     "warnings_exclude": ["appended"]}
+  ]
+}
