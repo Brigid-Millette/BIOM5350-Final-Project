@@ -2,8 +2,7 @@
 pipeline/user_inputs.py  (Phase I)
 
 Parses and validates command-line arguments: disease name, gene name, and
-either top-n or a specific variant. Validators are pure functions that raise
-InputValidationError, so they can be tested without a command line.
+either top n or a specific variant.
 """
 
 import argparse
@@ -43,22 +42,13 @@ MSG_SAME_BASE = (
 )
 MSG_N = f"Error! n must be a whole number between 1 and {MAX_N}."
 
-
-class InputValidationError(ValueError):
-    """Raised for any invalid user input. `kind` lets tests check which
-    error fired."""
-    def __init__(self, message, kind):
-        super().__init__(message)
-        self.kind = kind
-
-
 # Pure validators
 def validate_text_field(raw, field_label):
     """Strip and collapse whitespace; case left alone, since ClinVar's index
     is picky and Phase II matches against it."""
     value = " ".join(raw.split())
     if not value:
-        raise InputValidationError(f"Error! {field_label} cannot be empty.", "empty")
+        raise ValueError(f"Error! {field_label} cannot be empty.")
     return value
 
 
@@ -66,11 +56,11 @@ def validate_gene(raw):
     """Gene symbol: letters, digits, hyphens only. Normalized to uppercase."""
     value = raw.strip()
     if not value:
-        raise InputValidationError("Error! Gene name cannot be empty.", "empty")
+        raise ValueError("Error! Gene name cannot be empty.")
     if not re.fullmatch(r"[A-Za-z0-9-]+", value):
-        raise InputValidationError(
+        raise ValueError(
             "Error! Gene name may only contain letters, numbers, and hyphens "
-            "(e.g., ASS1).", "gene_chars")
+            "(e.g., ASS1).")
     return value.upper()
 
 
@@ -79,10 +69,10 @@ def validate_n(raw):
     separately in confirm_large_n.)"""
     value = raw.strip()
     if not re.fullmatch(r"\d+", value):          # rejects "", "-3", "3.5", "abc"
-        raise InputValidationError(MSG_N, "n_invalid")
+        raise ValueError(MSG_N)
     n = int(value)
     if not 1 <= n <= MAX_N:
-        raise InputValidationError(MSG_N, "n_range")
+        raise ValueError(MSG_N)
     return n
 
 
@@ -94,24 +84,24 @@ def validate_variant(raw):
 
     # 1. Indels (dup is an insertion, so it is included)
     if re.search(r"del|ins|dup", low):
-        raise InputValidationError(MSG_INDEL, "indel")
+        raise ValueError(MSG_INDEL)
 
     # 2. Intronic / UTR: c.123+4A>G, c.123-2A>G, c.-15G>A, c.*20G>A
     if re.match(r"c\.(?:[-*]\d+|\d+[+-]\d+)", low):
-        raise InputValidationError(MSG_NONCODING, "noncoding")
+        raise ValueError(MSG_NONCODING)
 
     # 3. Protein notation: G390R, Gly390Arg, p.G390R, p.Gly390Arg, G390*
     if re.fullmatch(r"(?:p\.)?\(?[a-z]{1,3}\d+(?:[a-z]{1,3}|\*)\)?", low):
-        raise InputValidationError(MSG_PROTEIN, "protein")
+        raise ValueError(MSG_PROTEIN)
 
     # 4. Normalize case (prefix lowercase, nucleotides uppercase), strict check
     if low.startswith("c."):
         v = "c." + v[2:].upper()
     if not re.fullmatch(r"c\.[1-9]\d*[ACGT]>[ACGT]", v):
-        raise InputValidationError(MSG_FORMAT, "format")
+        raise ValueError(MSG_FORMAT)
 
     if v[-3] == v[-1]:
-        raise InputValidationError(MSG_SAME_BASE, "same_base")
+        raise ValueError(MSG_SAME_BASE)
     return v
 
 
@@ -179,7 +169,7 @@ def get_user_inputs(argv=None):
             mode, n, variant = MODE_TOP_N, validate_n(args.n), None
         else:
             mode, n, variant = MODE_VARIANT, None, validate_variant(args.variant)
-    except InputValidationError as err:
+    except ValueError as err:
         parser.print_usage(sys.stderr)
         parser.exit(2, f"{err}\n")
 
