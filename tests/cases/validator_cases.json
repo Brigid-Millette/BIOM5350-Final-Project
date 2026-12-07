@@ -1,0 +1,51 @@
+[
+  {"validator": "variant", "input": "c.1168G>A",   "expect": "c.1168G>A"},
+  {"validator": "variant", "input": "c.1168g>a",   "expect": "c.1168G>A"},
+  {"validator": "variant", "input": "  c.115G>C ", "expect": "c.115G>C"},
+  {"validator": "variant", "input": "C.115G>C",    "expect": "c.115G>C"},
+
+  {"validator": "variant", "input": "1168G>A",              "error": "MSG_FORMAT"},
+  {"validator": "variant", "input": "",                     "error": "MSG_FORMAT"},
+  {"validator": "variant", "input": "c.0A>G",               "error": "MSG_FORMAT"},
+  {"validator": "variant", "input": "c.123A>N",             "error": "MSG_FORMAT"},
+  {"validator": "variant", "input": "c.1168G>",             "error": "MSG_FORMAT"},
+  {"validator": "variant", "input": "NM_054012.4:c.115G>C", "error": "MSG_FORMAT"},
+
+  {"validator": "variant", "input": "G390R",       "error": "MSG_PROTEIN"},
+  {"validator": "variant", "input": "p.Gly390Arg", "error": "MSG_PROTEIN"},
+  {"validator": "variant", "input": "p.G390R",     "error": "MSG_PROTEIN"},
+
+  {"validator": "variant", "input": "c.123delA",      "error": "MSG_INDEL"},
+  {"validator": "variant", "input": "c.123_124insG",  "error": "MSG_INDEL"},
+  {"validator": "variant", "input": "c.123dup",       "error": "MSG_INDEL"},
+  {"validator": "variant", "input": "c.123delinsAT",  "error": "MSG_INDEL"},
+  {"validator": "variant", "input": "c.123+4del",     "error": "MSG_INDEL"},
+
+  {"validator": "variant", "input": "c.123+4A>G", "error": "MSG_NONCODING"},
+  {"validator": "variant", "input": "c.123-2A>G", "error": "MSG_NONCODING"},
+  {"validator": "variant", "input": "c.-15G>A",   "error": "MSG_NONCODING"},
+  {"validator": "variant", "input": "c.*20G>A",   "error": "MSG_NONCODING"},
+
+  {"validator": "variant", "input": "c.100A>A", "error": "MSG_SAME_BASE"},
+
+  {"validator": "n", "input": "1",    "expect": 1},
+  {"validator": "n", "input": "10",   "expect": 10},
+  {"validator": "n", "input": " 50 ", "expect": 50},
+  {"validator": "n", "input": "20",   "expect": 20},
+  {"validator": "n", "input": "21",   "expect": 21},
+  {"validator": "n", "input": "0",    "error": "MSG_N"},
+  {"validator": "n", "input": "51",   "error": "MSG_N"},
+  {"validator": "n", "input": "-3",   "error": "MSG_N"},
+  {"validator": "n", "input": "3.5",  "error": "MSG_N"},
+  {"validator": "n", "input": "abc",  "error": "MSG_N"},
+  {"validator": "n", "input": "",     "error": "MSG_N"},
+  {"validator": "n", "input": "1e2",  "error": "MSG_N"},
+
+  {"validator": "gene", "input": " ass1 ", "expect": "ASS1"},
+  {"validator": "gene", "input": "HLA-A",  "expect": "HLA-A"},
+  {"validator": "gene", "input": "AS S1",  "error": "may only contain letters"},
+  {"validator": "gene", "input": "  ",     "error": "cannot be empty"},
+
+  {"validator": "disease", "input": "  citrullinemia   type I ", "expect": "citrullinemia type I"},
+  {"validator": "disease", "input": "",                          "error": "cannot be empty"}
+]

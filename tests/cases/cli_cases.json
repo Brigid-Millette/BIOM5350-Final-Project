@@ -1,0 +1,52 @@
+[
+  {"id": "top_n_basic",
+   "argv": ["-d", "citrullinemia type I", "-g", "ass1", "-n", "10"],
+   "result": {"mode": "top_n", "n": 10, "variant": null,
+              "gene_name": "ASS1", "disease_name": "citrullinemia type I"}},
+
+  {"id": "variant_basic",
+   "argv": ["-d", "x", "-g", "ASS1", "-v", "c.1168g>a"],
+   "result": {"mode": "specific_variant", "n": null, "variant": "c.1168G>A"}},
+
+  {"id": "long_flags",
+   "argv": ["--disease", "x", "--gene", "ass1", "--top-n", "5"],
+   "result": {"n": 5}},
+
+  {"id": "missing_disease", "argv": ["-g", "ASS1", "-n", "5"], "exit": 2},
+  {"id": "missing_gene",    "argv": ["-d", "x", "-n", "5"], "exit": 2},
+  {"id": "neither_n_nor_variant", "argv": ["-d", "x", "-g", "ASS1"], "exit": 2},
+  {"id": "both_n_and_variant",
+   "argv": ["-d", "x", "-g", "ASS1", "-n", "5", "-v", "c.1168G>A"], "exit": 2},
+
+  {"id": "n_too_large", "argv": ["-d", "x", "-g", "ASS1", "-n", "51"],
+   "exit": 2, "stderr_contains": ["MSG_N"]},
+  {"id": "n_negative", "argv": ["-d", "x", "-g", "ASS1", "-n", "-3"],
+   "exit": 2, "stderr_contains": ["MSG_N"]},
+  {"id": "n_not_numeric", "argv": ["-d", "x", "-g", "ASS1", "-n", "abc"],
+   "exit": 2, "stderr_contains": ["MSG_N"]},
+
+  {"id": "protein_variant", "argv": ["-d", "x", "-g", "ASS1", "-v", "G390R"],
+   "exit": 2, "stderr_contains": ["MSG_PROTEIN"]},
+  {"id": "indel_variant", "argv": ["-d", "x", "-g", "ASS1", "-v", "c.123delA"],
+   "exit": 2, "stderr_contains": ["MSG_INDEL"]},
+  {"id": "utr_variant", "argv": ["-d", "x", "-g", "ASS1", "-v", "c.*20G>A"],
+   "exit": 2, "stderr_contains": ["MSG_NONCODING"]},
+  {"id": "empty_disease", "argv": ["-d", " ", "-g", "ASS1", "-n", "5"],
+   "exit": 2, "stderr_contains": ["cannot be empty"]},
+
+  {"id": "n20_no_prompt_no_warning",
+   "argv": ["-d", "x", "-g", "ASS1", "-n", "20"],
+   "result": {"n": 20}, "stdout_excludes": ["Warning"]},
+  {"id": "n21_confirmed",
+   "argv": ["-d", "x", "-g", "ASS1", "-n", "21"], "stdin": "y",
+   "result": {"n": 21}, "stdout_contains": ["Warning"]},
+  {"id": "n21_declined",
+   "argv": ["-d", "x", "-g", "ASS1", "-n", "21"], "stdin": "n",
+   "exit": 1, "stdout_contains": ["Warning"]},
+  {"id": "n21_yes_flag",
+   "argv": ["-d", "x", "-g", "ASS1", "-n", "21", "-y"],
+   "result": {"n": 21}, "stdout_contains": ["Warning", "Proceeding"]},
+  {"id": "n21_no_stdin",
+   "argv": ["-d", "x", "-g", "ASS1", "-n", "21"], "stdin": "EOF",
+   "exit": 1, "stdout_contains": ["rerun with --yes"]}
+]
