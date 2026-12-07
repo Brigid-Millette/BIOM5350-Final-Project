@@ -5,7 +5,7 @@ import sys
 import pandas as pd
 
 import config
-from pipeline import user_inputs, clinvar_searcher
+from pipeline import user_inputs, clinvar_searcher, gnomad_searcher
 
 
 def main():
@@ -25,9 +25,18 @@ def main():
     # Phase II check: look at the top of the table
     with pd.option_context("display.max_columns", None, "display.width", 200):
         print(clinvar_df.head(10))
+    
+    if inputs["mode"] == "top_n":
+        gnomad_df, g_warnings = gnomad_searcher.search(inputs)
+        for w in g_warnings:
+            print(f"Warning: {w}")
+        if gnomad_df is not None:
+            with pd.option_context("display.max_columns", None, "display.width", 200):
+                print(gnomad_df.sort_values("allele_frequency", ascending=False).head(10))
 
-    # Next: gnomad_searcher -> match_clinvar_and_gnomad -> ...
+    # Next: match_clinvar_and_gnomad -> ...
 
+    
 
 if __name__ == "__main__":
     main()

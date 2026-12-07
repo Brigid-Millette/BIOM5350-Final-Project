@@ -1,0 +1,20 @@
+{"data": {"gene": {"gene_id": "ENSG00000130707", "symbol": "ASS1", "variants": [
+  {"variant_id": "9-130452154-T-C", "chrom": "9", "pos": 130452154, "ref": "T", "alt": "C",
+   "consequence": "intron_variant", "hgvsc": "c.-5-70T>C", "hgvsp": null,
+   "transcript_id": "ENST00000352480", "exome": {"ac": 1, "an": 1199750}, "genome": null},
+  {"variant_id": "9-130499545-G-A", "chrom": "9", "pos": 130499545, "ref": "G", "alt": "A",
+   "consequence": "missense_variant", "hgvsc": "c.1168G>A", "hgvsp": "p.Gly390Arg",
+   "transcript_id": "ENST00000352480", "exome": {"ac": 470, "an": 1461470}, "genome": {"ac": 40, "an": 152172}},
+  {"variant_id": "9-130000001-C-T", "chrom": "9", "pos": 130000001, "ref": "C", "alt": "T",
+   "consequence": "missense_variant", "hgvsc": "c.10C>T", "hgvsp": "p.Pro4Ser",
+   "transcript_id": "ENST00000352480", "exome": null, "genome": {"ac": 3, "an": 100}},
+  {"variant_id": "9-130000002-A-G", "chrom": "9", "pos": 130000002, "ref": "A", "alt": "G",
+   "consequence": "missense_variant", "hgvsc": "c.20A>G", "hgvsp": "p.Lys7Arg",
+   "transcript_id": "ENST00000352480", "exome": null, "genome": null},
+  {"variant_id": "9-130000003-G-C", "chrom": "9", "pos": 130000003, "ref": "G", "alt": "C",
+   "consequence": "missense_variant", "hgvsc": "c.30G>C", "hgvsp": "p.Gln10His",
+   "transcript_id": "ENST00000352480", "exome": {"ac": 0, "an": 1000}, "genome": {"ac": 2, "an": 100}},
+  {"variant_id": "9-130000004-C-A", "chrom": "9", "pos": 130000004, "ref": "C", "alt": "A",
+   "consequence": "stop_gained", "hgvsc": "c.40C>A", "hgvsp": "p.Ser14Ter",
+   "transcript_id": "ENST00000352480", "exome": {"ac": 5, "an": 1000}, "genome": {"ac": 5, "an": 1000}}
+]}}}

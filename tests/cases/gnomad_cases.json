@@ -1,0 +1,32 @@
+{
+  "n_variants": 6,
+
+  "variants": [
+    {"variant_key": "9-130452154-T-C", "ac": 1, "an": 1199750,
+     "fields": {"consequence": "intron_variant", "genome_ac": 0, "genome_an": 0}},
+    {"variant_key": "9-130499545-G-A", "ac": 510, "an": 1613642,
+     "fields": {"consequence": "missense_variant", "hgvs_c": "c.1168G>A",
+                "hgvs_p": "p.Gly390Arg", "position": 130499545, "chromosome": "9"}},
+    {"variant_key": "9-130000001-C-T", "ac": 3, "an": 100},
+    {"variant_key": "9-130000002-A-G", "ac": 0, "an": 0, "fields": {"allele_frequency": 0.0}},
+    {"variant_key": "9-130000003-G-C", "ac": 2, "an": 1100},
+    {"variant_key": "9-130000004-C-A", "ac": 10, "an": 2000}
+  ],
+
+  "responses": [
+    {"id": "gene_not_found", "expect": "none",
+     "payload": {"errors": [{"message": "Gene not found"}], "data": {"gene": null}}},
+    {"id": "other_graphql_error", "expect": "error", "error_contains": "Cannot query field",
+     "payload": {"errors": [{"message": "Cannot query field \"foo\" on type \"Variant\"."}], "data": null}},
+    {"id": "empty_payload", "expect": "error", "error_contains": "no gene data",
+     "payload": {}},
+    {"id": "gene_with_no_variants", "expect": "rows", "rows": 0,
+     "payload": {"data": {"gene": {"gene_id": "X", "symbol": "X", "variants": []}}}}
+  ],
+
+  "cache": [
+    {"id": "fresh_cache_no_request", "age_days": 1,  "expect_request": false},
+    {"id": "stale_cache_refetches",  "age_days": 60, "expect_request": true},
+    {"id": "no_cache_fetches",       "age_days": null, "expect_request": true}
+  ]
+}

@@ -28,7 +28,7 @@ CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "unknown")   # set in your shell
 USER_AGENT = f"editing_screen_designer (contact: {CONTACT_EMAIL})"
 REQUEST_TIMEOUT_SECONDS = 30
 MAX_RETRIES = 3                  # retries use exponential backoff (2, 4, 8 s)
-CACHE_MAX_AGE_DAYS = 30          # TBD: gnomAD cache (ClinVar uses the HEAD check)
+CACHE_MAX_AGE_DAYS = 30          # gnomAD cache (ClinVar uses the HEAD check)
 
 # ClinVar bulk file
 CLINVAR_URL = "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz"
@@ -42,6 +42,12 @@ CLINVAR_CLASSIFICATIONS = [      # ClinicalSignificance values counted as P/LP
     "Likely pathogenic",
     "Pathogenic/Likely pathogenic",
 ]
+
+# gnomAD GraphQL API (verified: one gene per request, ~650 KB for ASS1)
+GNOMAD_API_URL = "https://gnomad.broadinstitute.org/api"
+GNOMAD_DATASET = "gnomad_r4"
+
+
 
 # DNA context extraction
 # Base editing: variant at g3-g9 of a 20-nt protospacer plus a 3-nt PAM needs at
