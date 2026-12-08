@@ -19,8 +19,19 @@ OUTPUT_DIR = BASE_DIR / "output"
 GENOME_BUILD = "GRCh38"
 GENOME_FASTA = DATA_DIR / "genome" / "hg38.fa"   # TBD (Phase III): source/format
 
+# for grader evaluation: all data lives in ~/P00_Final_Project_Data (a sibling of
+# ~/P00_Final_Project). Anchored on the home folder so it works for any clone
+# location. Override without editing code:  export EDITING_SCREEN_DATA_DIR=/some/path
+DATA_DIR = Path(os.environ.get(
+    "EDITING_SCREEN_DATA_DIR",
+    Path.home() / "P00_Final_Project_Data",
+)).expanduser().resolve()
+
+CACHE_DIR = DATA_DIR / "cache"        # cached ClinVar/gnomAD downloads
+OUTPUT_DIR = DATA_DIR / "output"      # display item (CSV now, Excel later)
+
 # User input limits (Phase I)
-MAX_N = 250      # hard upper limit on "top n variants"
+MAX_N = 50      # hard upper limit on "top n variants"
 WARN_N = 20     # n above this triggers a confirmation warning
 
 # External data access
@@ -46,8 +57,6 @@ CLINVAR_CLASSIFICATIONS = [      # ClinicalSignificance values counted as P/LP
 # gnomAD GraphQL API (verified: one gene per request, ~650 KB for ASS1)
 GNOMAD_API_URL = "https://gnomad.broadinstitute.org/api"
 GNOMAD_DATASET = "gnomad_r4"
-
-
 
 # DNA context extraction
 # Base editing: variant at g3-g9 of a 20-nt protospacer plus a 3-nt PAM needs at
