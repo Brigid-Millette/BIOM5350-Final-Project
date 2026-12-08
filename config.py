@@ -17,7 +17,8 @@ CACHE_DIR = DATA_DIR / "cache"            # cached ClinVar/gnomAD downloads
 OUTPUT_DIR = BASE_DIR / "output"
 
 GENOME_BUILD = "GRCh38"
-GENOME_FASTA = DATA_DIR / "genome" / "hg38.fa"   # TBD (Phase III): source/format
+GENOME_FASTA = DATA_DIR / "genome" / "hg38.fa" #genome build   
+REFSEQ_ANNOTATION = DATA_DIR / "genome" / "ncbiRefSeq.txt.gz" #UCSC genePred table
 
 # for grader evaluation: all data lives in ~/P00_Final_Project_Data (a sibling of
 # ~/P00_Final_Project). Anchored on the home folder so it works for any clone
@@ -135,6 +136,7 @@ def check_config():
             raise ValueError(f"config: {etype} lists unknown Cas9 variant(s): {unknown}.")
     if AF_SIG_FIGS < 1:
         raise ValueError("config: AF_SIG_FIGS must be at least 1.")
+    
 
 
 if not config_checked:

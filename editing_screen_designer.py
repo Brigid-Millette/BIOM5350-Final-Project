@@ -1,13 +1,17 @@
-#FILL OUT INFORMATION HEADER ONCE LIBRARIES AND DATABASES ARE FINALIZED
-
 import sys
+
 import pandas as pd
+
 import config
-from pipeline import (user_inputs, clinvar_searcher, gnomad_searcher, match_clinvar_and_gnomad)
+from pipeline import (user_inputs, clinvar_searcher, gnomad_searcher,
+                      match_clinvar_and_gnomad, dna_context_extractor)
+
 
 def show(df, rows=10):
-    with pd.option_context("display.max_columns", None, "display.width", 220):
+    with pd.option_context("display.max_columns", None, "display.width", 220,
+                           "display.max_colwidth", 70):
         print(df.head(rows))
+
 
 def main():
     inputs = user_inputs.get_user_inputs()   # reads sys.argv
@@ -26,11 +30,19 @@ def main():
             warnings += m_warnings
         else:
             variants = clinvar_df
+        variants, c_warnings = dna_context_extractor.add_context(variants)
+        warnings += c_warnings
     except (ValueError, RuntimeError) as err:
         sys.exit(str(err))
 
+    if inputs["mode"] == "specific_variant":
+        bad = variants[variants["context_status"] == "error"]
+        if len(bad):
+            sys.exit(f"Error! DNA-context verification failed for "
+                     f"{inputs['variant']}: {bad.iloc[0]['context_messages']}")
+
     for w in warnings:
-        print(f"Note: {w}")
+        print(f"Warning: {w}")
 
     print()
     show(variants, rows=inputs["n"] or 10)
@@ -38,8 +50,9 @@ def main():
         path = match_clinvar_and_gnomad.save_table(variants, inputs)
         print(f"\nSaved {len(variants)} variants to {path}")
 
-    # Next: dna_context_extractor -> be_evaluator / pe_evaluator -> output_writer
+    # Next: be_evaluator / pe_evaluator (use dna_context_extractor.usable(variants))
+    # -> output_writer
 
-    
+
 if __name__ == "__main__":
     main()
