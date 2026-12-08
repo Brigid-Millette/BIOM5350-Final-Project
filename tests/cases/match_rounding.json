@@ -1,0 +1,20 @@
+{
+  "round_sig": [
+    {"input": 0.0003160552, "expect": 0.00032},
+    {"input": 6.8481e-7,    "expect": 6.8e-7},
+    {"input": 0.979993,     "expect": 0.98},
+    {"input": 1.0,          "expect": 1.0},
+    {"input": 0.0,          "expect": 0.0},
+    {"input": 0.0003160552, "sig": 3, "expect": 0.000316}
+  ],
+  "clinvar": [
+    {"variant_key": "9-100-G-A", "position": 100, "num_submitters": 1, "hgvs_c": "c.10G>A"},
+    {"variant_key": "9-200-G-A", "position": 200, "num_submitters": 9, "hgvs_c": "c.20G>A"}
+  ],
+  "gnomad": [
+    {"variant_key": "9-100-G-A", "ac": 1, "an": 1460250, "hgvs_c": "c.10G>A"},
+    {"variant_key": "9-200-G-A", "ac": 1, "an": 1461774, "hgvs_c": "c.20G>A"}
+  ],
+  "order": ["9-200-G-A", "9-100-G-A"],
+  "unrounded_first": "9-100-G-A"
+}

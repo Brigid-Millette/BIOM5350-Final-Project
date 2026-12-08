@@ -14,6 +14,7 @@ import os
 import time
 import urllib.error
 import urllib.request
+import statistics
 
 import pandas as pd
 
@@ -22,7 +23,7 @@ import config
 OUTPUT_COLUMNS = [
     "variant_key", "chromosome", "position", "ref", "alt", "consequence",
     "hgvs_c", "hgvs_p", "transcript", "exome_ac", "exome_an", "genome_ac",
-    "genome_an", "ac", "an", "allele_frequency",
+    "genome_an", "ac", "an", "an_imputed", "allele_frequency",
 ]
 RETRY_HTTP_CODES = {429, 500, 502, 503, 504}
 NOT_FOUND_TEXT = "gene not found"
@@ -108,9 +109,30 @@ def _counts(block):
     return int(block.get("ac") or 0), int(block.get("an") or 0)
 
 
-def parse_response(payload):
+def _median_an(variants, key):
+    """Median allele number across variants that have a record in this callset
+    ('exome' or 'genome'). 0 if the callset has no data for the gene."""
+    values = []
+    for v in variants:
+        if v.get(key) is not None:
+            an = int((v[key] or {}).get("an") or 0)
+            if an > 0:
+                values.append(an)
+    return int(statistics.median(values)) if values else 0
+
+
+def parse_response(payload, fill_missing_an=None):
     """GraphQL payload -> variant DataFrame, or None if gnomAD reports the
-    gene as not found. Raises RuntimeError for any other problem."""
+    gene as not found. Raises RuntimeError for any other problem.
+
+    fill_missing_an: a variant with no exome (or genome) record is assumed to
+    have allele count 0 in that callset, but the callset still sequenced about
+    a median-sized sample there. Without a fill, exome-only variants have too
+    small an AN gap and genome-only variants have a far too small total AN
+    (inflating their AF). None = use config.GNOMAD_FILL_MISSING_AN."""
+    if fill_missing_an is None:
+        fill_missing_an = config.GNOMAD_FILL_MISSING_AN
+
     payload = payload or {}
     gene = (payload.get("data") or {}).get("gene")
     if gene is None:
@@ -120,11 +142,17 @@ def parse_response(payload):
         raise RuntimeError(MSG_BAD_RESPONSE.format(
             detail="; ".join(messages) or "no gene data returned"))
 
+    variants = gene.get("variants") or []
+    fill_exome = _median_an(variants, "exome") if fill_missing_an else 0
+    fill_genome = _median_an(variants, "genome") if fill_missing_an else 0
+
     rows = []
-    for v in gene.get("variants") or []:
+    for v in variants:
         e_ac, e_an = _counts(v.get("exome"))
         g_ac, g_an = _counts(v.get("genome"))
-        ac, an = e_ac + g_ac, e_an + g_an
+        e_an_used = fill_exome if v.get("exome") is None else e_an
+        g_an_used = fill_genome if v.get("genome") is None else g_an
+        ac, an = e_ac + g_ac, e_an_used + g_an_used
         rows.append({
             "variant_key": v["variant_id"],
             "chromosome": str(v.get("chrom")),
@@ -133,14 +161,14 @@ def parse_response(payload):
             "consequence": v.get("consequence"),
             "hgvs_c": v.get("hgvsc"), "hgvs_p": v.get("hgvsp"),
             "transcript": v.get("transcript_id"),
-            "exome_ac": e_ac, "exome_an": e_an,
-            "genome_ac": g_ac, "genome_an": g_an,
+            "exome_ac": e_ac, "exome_an": e_an,       # raw, never filled
+            "genome_ac": g_ac, "genome_an": g_an,     # raw, never filled
             "ac": ac, "an": an,
+            "an_imputed": (e_an_used != e_an) or (g_an_used != g_an),
             "allele_frequency": ac / an if an > 0 else 0.0,
         })
     df = pd.DataFrame(rows, columns=OUTPUT_COLUMNS)
     return df.drop_duplicates("variant_key").reset_index(drop=True)
-
 
 # Entry point
 def search(inputs):
@@ -156,3 +184,6 @@ def search(inputs):
     print(f"gnomAD: {len(df):,} variants for {gene} "
           f"({seen:,} with allele count > 0).")
     return df, []
+    if config.GNOMAD_FILL_MISSING_AN:
+        print(f"gnomAD: allele number filled for {int(df['an_imputed'].sum()):,} "
+              f"variants lacking an exome or genome record.")

@@ -38,9 +38,18 @@ WARN_HGVS = (
     "ClinVar (likely a different transcript; join is by genomic coordinates): "
     "{examples}")
 
-SORT_COLUMNS = ["tier", "allele_frequency", "num_submitters", "position"]
+SORT_COLUMNS = ["tier", "ranking_af", "num_submitters", "position"]
 SORT_ASCENDING = [True, False, False, True]
 
+def round_sig(values, sig=None):
+    """Round each value to `sig` significant figures (NaN and 0 unchanged)."""
+    sig = sig or config.AF_SIG_FIGS
+
+    def one(x):
+        if pd.isna(x) or x <= 0:
+            return x
+        return float(f"{x:.{sig - 1}e}")
+    return values.map(one)
 
 def match(clinvar_df, gnomad_df, n):
     """clinvar_df: output of clinvar_searcher (top-n mode).
@@ -60,7 +69,9 @@ def match(clinvar_df, gnomad_df, n):
         print(f"Matching: {len(df)} ClinVar P/LP variants; gene not in gnomAD, "
               "ranking by ClinVar submitters.")
     else:
-        g = gnomad_df[["variant_key", "allele_frequency", "ac", "an", "hgvs_c"]]
+        extra = ["an_imputed"] if "an_imputed" in gnomad_df.columns else []
+        g = gnomad_df[["variant_key", "allele_frequency", "ac", "an",
+                       "hgvs_c"] + extra]
         g = g.rename(columns={"hgvs_c": "gnomad_hgvs_c"})
         df = df.merge(g, on="variant_key", how="left")
         df["in_gnomad"] = df["allele_frequency"].notna()
@@ -75,13 +86,16 @@ def match(clinvar_df, gnomad_df, n):
               f"{int((df['tier'] == 2).sum())} in gnomAD with AF = 0, "
               f"{int((df['tier'] == 3).sum())} not in gnomAD.")
 
+    # Sort on a rounded AF so near-ties (e.g., singletons that differ only in
+    # sequencing coverage) fall through to ClinVar submitters.
+    df["ranking_af"] = round_sig(df["allele_frequency"])
+
     df = df.sort_values(SORT_COLUMNS, ascending=SORT_ASCENDING,
                         na_position="last", kind="stable")
     out = df.head(n).drop(columns="tier").reset_index(drop=True)
     out.insert(0, "rank", range(1, len(out) + 1))
 
     if gnomad_df is not None:
-        n_matched = int(out["in_gnomad"].sum())
         n_appended = int((~out["in_gnomad"]).sum())
         n_zero = int((out["ranking_basis"] == RANK_GNOMAD_ZERO).sum())
         if n_appended:
@@ -100,7 +114,6 @@ def match(clinvar_df, gnomad_df, n):
     if len(out) < n:
         warnings.append(WARN_SHORT.format(have=len(out), n=n))
     return out, warnings
-
 
 def save_table(df, inputs):
     """Writes the ranked variant table to OUTPUT_DIR; returns the path."""

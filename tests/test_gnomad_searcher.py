@@ -25,7 +25,7 @@ CASES = load("gnomad_cases.json")
 
 @pytest.fixture(scope="module")
 def table():
-    return gn.parse_response(PAYLOAD)
+    return gn.parse_response(PAYLOAD, fill_missing_an=False)
 
 
 def test_gnomad_columns(table):
@@ -85,3 +85,17 @@ def test_gnomad_search_not_found_returns_none(monkeypatch, tmp_path):
     monkeypatch.setattr(gn, "_post", lambda sym: CASES["responses"][0]["payload"])
     df, warnings = gn.search({"gene_name": "notagene1"})
     assert df is None and "fall back" in warnings[0]
+    
+@pytest.mark.parametrize("case", CASES["fill"], ids=[c["id"] for c in CASES["fill"]])
+def test_gnomad_fill_missing_an(case):
+    filled = gn.parse_response(case["payload"], fill_missing_an=True)
+    unfilled = gn.parse_response(case["payload"], fill_missing_an=False)
+    for exp in case["expect"]:
+        r = filled[filled["variant_key"] == exp["variant_key"]].iloc[0]
+        assert r["ac"] == exp["ac"] and r["an"] == exp["an"]
+        assert bool(r["an_imputed"]) == exp["an_imputed"]
+        assert r["allele_frequency"] == pytest.approx(exp["ac"] / exp["an"])
+        u = unfilled[unfilled["variant_key"] == exp["variant_key"]].iloc[0]
+        assert u["an"] == exp["an_unfilled"] and not u["an_imputed"]
+        # raw callset columns are never modified by the fill
+        assert (r["exome_an"], r["genome_an"]) == (u["exome_an"], u["genome_an"])

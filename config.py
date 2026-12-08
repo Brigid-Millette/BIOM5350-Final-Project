@@ -40,6 +40,11 @@ USER_AGENT = f"editing_screen_designer (contact: {CONTACT_EMAIL})"
 REQUEST_TIMEOUT_SECONDS = 30
 MAX_RETRIES = 3                  # retries use exponential backoff (2, 4, 8 s)
 CACHE_MAX_AGE_DAYS = 30          # gnomAD cache (ClinVar uses the HEAD check)
+AF_SIG_FIGS = 2                  # allele frequencies are rounded to this many
+                                 # significant figures before sorting, so
+                                 # near-ties fall through to ClinVar submitters
+GNOMAD_FILL_MISSING_AN = True    # fill a missing exome/genome AN with the gene's
+                                 # median for that callset (see gnomad_searcher)
 
 # ClinVar bulk file
 CLINVAR_URL = "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz"
@@ -128,6 +133,8 @@ def check_config():
         unknown = set(info["cas_variants"]) - set(CAS_VARIANTS)
         if unknown:
             raise ValueError(f"config: {etype} lists unknown Cas9 variant(s): {unknown}.")
+    if AF_SIG_FIGS < 1:
+        raise ValueError("config: AF_SIG_FIGS must be at least 1.")
 
 
 if not config_checked:

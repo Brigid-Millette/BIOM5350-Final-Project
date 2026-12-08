@@ -69,3 +69,22 @@ def test_save_table(monkeypatch, tmp_path):
     assert path.name == "ASS1_citrullinemia_type_I_top3_variants.csv"
     saved = pd.read_csv(path)
     assert len(saved) == 3 and "ranking_basis" in saved.columns
+
+ROUNDING = load("match_rounding.json")
+
+
+@pytest.mark.parametrize("case", ROUNDING["round_sig"],
+                         ids=[str(c["input"]) for c in ROUNDING["round_sig"]])
+def test_round_sig(case):
+    out = m.round_sig(pd.Series([case["input"]]), case.get("sig", 2)).iloc[0]
+    assert out == pytest.approx(case["expect"], rel=1e-12)
+
+def test_near_tie_falls_to_submitters():
+    cv = pd.DataFrame(ROUNDING["clinvar"])
+    g = pd.DataFrame(ROUNDING["gnomad"])
+    g["allele_frequency"] = g["ac"] / g["an"]
+    out, _ = m.match(cv, g, 10)
+    assert list(out["variant_key"]) == ROUNDING["order"]
+    # the unrounded AF would have ranked the other variant first
+    assert g.sort_values("allele_frequency", ascending=False)["variant_key"].iloc[0] \
+        == ROUNDING["unrounded_first"]    
