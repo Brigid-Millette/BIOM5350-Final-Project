@@ -3,6 +3,8 @@ Run from the project root:  python3 -m pytest -v
 Subset:                     python3 -m pytest -k variant"""
 
 import json
+import config
+import re
 from pathlib import Path
 
 import pytest
@@ -18,21 +20,44 @@ VALIDATORS = {
     "disease": lambda raw: ui.validate_text_field(raw, "Disease name"),
 }
 
+PLACEHOLDERS = {
+    "MAX_N": config.MAX_N,
+    "WARN_N": config.WARN_N,
+}
+
+def fill(value):
+    """Replace {NAME} or {NAME+k}/{NAME-k} placeholders in strings, recursively
+    through lists and dicts. A string that is exactly one placeholder becomes an
+    int (where applicable) but strings with other text stay strings."""
+    if isinstance(value, str):
+        def sub(match):
+            name, sign, k = match.group(1), match.group(2), match.group(3)
+            base = PLACEHOLDERS[name]
+            if sign:
+                base = base + int(k) if sign == "+" else base - int(k)
+            return str(base)
+        return re.sub(r"\{([A-Z_]+)(?:([+-])(\d+))?\}", sub, value)
+    if isinstance(value, list):
+        return [fill(v) for v in value]
+    if isinstance(value, dict):
+        return {k: fill(v) for k, v in value.items()}
+    return value
 
 def load_cases(filename):
     with open(CASES_DIR / filename, encoding="utf-8") as f:
-        return json.load(f)
-
+        return fill(json.load(f))
 
 def resolve(text):
     """'MSG_INDEL' -> the module's message constant; anything else is used
     as a literal substring."""
     return getattr(ui, text) if text.startswith("MSG_") else text
 
+def test_n_boundaries():
+    assert ui.validate_n(f" {config.MAX_N} ") == config.MAX_N
+    with pytest.raises(ValueError):
+        ui.validate_n(str(config.MAX_N + 1))
 
-# ---------------------------------------------------------------------------
 # Validators
-# ---------------------------------------------------------------------------
 VALIDATOR_CASES = load_cases("validator_cases.json")
 
 
@@ -49,9 +74,7 @@ def test_validator(case):
         assert fn(case["input"]) == case["expect"]
 
 
-# ---------------------------------------------------------------------------
 # Command-line layer
-# ---------------------------------------------------------------------------
 CLI_CASES = load_cases("cli_cases.json")
 
 

@@ -30,11 +30,10 @@
 
   {"validator": "n", "input": "1",    "expect": 1},
   {"validator": "n", "input": "10",   "expect": 10},
-  {"validator": "n", "input": " 50 ", "expect": 50},
   {"validator": "n", "input": "20",   "expect": 20},
   {"validator": "n", "input": "21",   "expect": 21},
   {"validator": "n", "input": "0",    "error": "MSG_N"},
-  {"validator": "n", "input": "51",   "error": "MSG_N"},
+  {"validator": "n", "input": "{MAX_N+1}", "error": "MSG_N"},
   {"validator": "n", "input": "-3",   "error": "MSG_N"},
   {"validator": "n", "input": "3.5",  "error": "MSG_N"},
   {"validator": "n", "input": "abc",  "error": "MSG_N"},
