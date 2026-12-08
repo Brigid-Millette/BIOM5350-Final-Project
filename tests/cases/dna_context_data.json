@@ -1,0 +1,12 @@
+{
+  "genomes": {
+    "chr1": "TTTTTTTTTTTTATGGCTGACCCCCCCCCCACGTCCATGGTTTTTTTTTTTTTTTTTTTT",
+    "chr2": {"revcomp_of": "chr1"}
+  },
+  "transcripts": {
+    "NM_TEST.1":  [{"chrom": "chr1", "strand": "+", "cds_start": 12, "cds_end": 40,
+                    "exons": [[10, 20], [30, 45]]}],
+    "NM_TESTM.1": [{"chrom": "chr2", "strand": "-", "cds_start": 20, "cds_end": 48,
+                    "exons": [[15, 30], [40, 50]]}]
+  }
+}

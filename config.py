@@ -12,13 +12,18 @@ config_checked = False
 
 # Paths
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.environ.get(
+    "EDITING_SCREEN_DATA_DIR",
+    Path.home() / "P00_Final_Project_Data",
+)).expanduser().resolve()
 CACHE_DIR = DATA_DIR / "cache"            # cached ClinVar/gnomAD downloads
-OUTPUT_DIR = BASE_DIR / "output"
+OUTPUT_DIR = BASE_DIR / "output"          # display output sheets
 
 GENOME_BUILD = "GRCh38"
 GENOME_FASTA = DATA_DIR / "genome" / "hg38.fa" #genome build   
 REFSEQ_ANNOTATION = DATA_DIR / "genome" / "ncbiRefSeq.txt.gz" #UCSC genePred table
+
+SPLICE_WINDOW = 3 #flags variants within this many bases of an exon-exon junction
 
 # for grader evaluation: all data lives in ~/P00_Final_Project_Data (a sibling of
 # ~/P00_Final_Project). Anchored on the home folder so it works for any clone
@@ -136,8 +141,11 @@ def check_config():
             raise ValueError(f"config: {etype} lists unknown Cas9 variant(s): {unknown}.")
     if AF_SIG_FIGS < 1:
         raise ValueError("config: AF_SIG_FIGS must be at least 1.")
+    if DNA_FLANK_PE < DNA_FLANK_BE:
+        raise ValueError("config: DNA_FLANK_PE must be >= DNA_FLANK_BE.")
+    if SPLICE_WINDOW < 1:
+        raise ValueError("config: SPLICE_WINDOW must be at least 1.")
     
-
 
 if not config_checked:
     check_config()
