@@ -3,8 +3,7 @@ import sys
 import pandas as pd
 
 import config
-from pipeline import (user_inputs, clinvar_searcher, gnomad_searcher,
-                      match_clinvar_and_gnomad, dna_context_extractor)
+from pipeline import (user_inputs, clinvar_searcher, gnomad_searcher, match_clinvar_and_gnomad, dna_context_extractor, be_evaluator)
 
 
 def show(df, rows=10):
@@ -32,6 +31,8 @@ def main():
             variants = clinvar_df
         variants, c_warnings = dna_context_extractor.add_context(variants)
         warnings += c_warnings
+        variants, guides, b_warnings = be_evaluator.evaluate(variants)
+        warnings += b_warnings
     except (ValueError, RuntimeError) as err:
         sys.exit(str(err))
 
@@ -46,6 +47,9 @@ def main():
 
     print()
     show(variants, rows=inputs["n"] or 10)
+    with pd.option_context("display.max_columns", None, "display.width", 220):
+        print(guides[["hgvs_c", "editor_type", "edit_strand", "guide_name",
+                      "protospacer_marked", "pam", "compatible_cas_variants"]].head(14))
     if inputs["mode"] == "top_n":
         path = match_clinvar_and_gnomad.save_table(variants, inputs)
         print(f"\nSaved {len(variants)} variants to {path}")

@@ -1,0 +1,97 @@
+{
+  "variants": [
+    {"id": "abe_sense_G_to_A_all_guides",
+     "row": {"rank": 1, "variant_key": "k1", "hgvs_c": "c.1168G>A", "hgvs_p": "p.Gly390Arg",
+             "wt_base_transcript_sense": "G", "mut_base_transcript_sense": "A",
+             "context_transcript_sense": "TGCATGCAACC[A]GGTTCATCAACATCAAGGAACTT", "context_status": "ok"},
+     "expect": {"be_status": "amenable", "be_editor": "ABE", "be_edit_strand": "sense",
+                "be_guide_strand_edit": "A>G", "be_n_guides": 7},
+     "only_guides": ["g3", "g4", "g5", "g6", "g7", "g8", "g9"],
+     "guides": {
+       "g3": {"protospacer": "CCAGGTTCATCAACATCAAG", "pam": "GAA", "compatible_cas_variants": "SpRY"},
+       "g4": {"protospacer": "ACCAGGTTCATCAACATCAA", "protospacer_marked": "ACC[A]GGTTCATCAACATCAA",
+              "pam": "GGA", "compatible_cas_variants": "SpG;SpRY", "editor_type": "ABE", "edit_strand": "sense"},
+       "g5": {"protospacer": "AACCAGGTTCATCAACATCA", "pam": "AGG", "compatible_cas_variants": "SpCas9;SpG;SpRY"},
+       "g6": {"protospacer": "CAACCAGGTTCATCAACATC", "pam": "AAG", "compatible_cas_variants": "SpRY"},
+       "g7": {"protospacer": "GCAACCAGGTTCATCAACAT", "pam": "CAA", "compatible_cas_variants": "SpRY"},
+       "g8": {"protospacer": "TGCAACCAGGTTCATCAACA", "pam": "TCA", "compatible_cas_variants": "SpRY"},
+       "g9": {"protospacer": "ATGCAACCAGGTTCATCAAC", "pam": "ATC", "compatible_cas_variants": "SpRY"}}},
+
+    {"id": "abe_antisense_C_to_T_same_guides_as_sense_case",
+     "row": {"rank": 2, "variant_key": "k2", "hgvs_c": "c.100C>T", "hgvs_p": "p.Pro34Leu",
+             "wt_base_transcript_sense": "C", "mut_base_transcript_sense": "T",
+             "context_transcript_sense": "AAGTTCCTTGATGTTGATGAACC[T]GGTTGCATGCA", "context_status": "ok"},
+     "expect": {"be_status": "amenable", "be_editor": "ABE", "be_edit_strand": "antisense",
+                "be_guide_strand_edit": "A>G", "be_n_guides": 7},
+     "only_guides": ["g3", "g4", "g5", "g6", "g7", "g8", "g9"],
+     "guides": {
+       "g4": {"protospacer": "ACCAGGTTCATCAACATCAA", "pam": "GGA", "compatible_cas_variants": "SpG;SpRY",
+              "edit_strand": "antisense"},
+       "g5": {"protospacer": "AACCAGGTTCATCAACATCA", "pam": "AGG", "compatible_cas_variants": "SpCas9;SpG;SpRY"}}},
+
+    {"id": "cbe_sense_T_to_C",
+     "row": {"rank": 3, "variant_key": "k3", "hgvs_c": "c.200T>C", "hgvs_p": "p.Leu67Pro",
+             "wt_base_transcript_sense": "T", "mut_base_transcript_sense": "C",
+             "context_transcript_sense": "TGCATGCAACC[C]GGTTCATCAACATCAAGGAACTT", "context_status": "ok"},
+     "expect": {"be_status": "amenable", "be_editor": "CBE", "be_edit_strand": "sense",
+                "be_guide_strand_edit": "C>T", "be_n_guides": 7},
+     "guides": {
+       "g4": {"protospacer": "ACCCGGTTCATCAACATCAA", "protospacer_marked": "ACC[C]GGTTCATCAACATCAA",
+              "pam": "GGA", "compatible_cas_variants": "SpG;SpRY", "editor_type": "CBE"}}},
+
+    {"id": "cbe_antisense_A_to_G",
+     "row": {"rank": 4, "variant_key": "k4", "hgvs_c": "c.300A>G", "hgvs_p": "p.Lys100Glu",
+             "wt_base_transcript_sense": "A", "mut_base_transcript_sense": "G",
+             "context_transcript_sense": "AAGTTCCTTGATGTTGATGAACC[G]GGTTGCATGCA", "context_status": "ok"},
+     "expect": {"be_status": "amenable", "be_editor": "CBE", "be_edit_strand": "antisense",
+                "be_guide_strand_edit": "C>T", "be_n_guides": 7},
+     "guides": {
+       "g4": {"protospacer": "ACCCGGTTCATCAACATCAA", "pam": "GGA", "compatible_cas_variants": "SpG;SpRY",
+              "edit_strand": "antisense", "editor_type": "CBE"}}},
+
+    {"id": "transversion_not_base_editable",
+     "row": {"rank": 5, "variant_key": "k5", "hgvs_c": "c.400G>T", "hgvs_p": "p.Glu134Ter",
+             "wt_base_transcript_sense": "G", "mut_base_transcript_sense": "T",
+             "context_transcript_sense": "TGCATGCAACC[T]GGTTCATCAACATCAAGGAACTT", "context_status": "ok"},
+     "expect": {"be_status": "not base-editable", "be_editor": null, "be_n_guides": 0},
+     "only_guides": []},
+
+    {"id": "context_failed_row_skipped",
+     "row": {"rank": 6, "variant_key": "k6", "hgvs_c": "c.500G>A", "hgvs_p": "p.Gly167Ser",
+             "wt_base_transcript_sense": "G", "mut_base_transcript_sense": "A",
+             "context_transcript_sense": null, "context_status": "error"},
+     "expect": {"be_status": "skipped (DNA context failed)", "be_n_guides": 0},
+     "only_guides": []},
+
+    {"id": "window_too_short_gives_zero_guides_and_warning",
+     "row": {"rank": 7, "variant_key": "k7", "hgvs_c": "c.600G>A", "hgvs_p": "p.Gly200Ser",
+             "wt_base_transcript_sense": "G", "mut_base_transcript_sense": "A",
+             "context_transcript_sense": "TGCATGCAACC[A]GGT", "context_status": "ok"},
+     "expect": {"be_status": "amenable", "be_n_guides": 0},
+     "only_guides": [],
+     "warnings_contain": ["no guide that fits"]},
+
+    {"id": "guide_positions_configurable",
+     "config": {"GUIDE_POSITIONS": [4]},
+     "row": {"rank": 1, "variant_key": "k1", "hgvs_c": "c.1168G>A", "hgvs_p": "p.Gly390Arg",
+             "wt_base_transcript_sense": "G", "mut_base_transcript_sense": "A",
+             "context_transcript_sense": "TGCATGCAACC[A]GGTTCATCAACATCAAGGAACTT", "context_status": "ok"},
+     "expect": {"be_n_guides": 1},
+     "only_guides": ["g4"]},
+
+    {"id": "context_is_trimmed_to_DNA_FLANK_BE",
+     "config": {"DNA_FLANK_BE": 14},
+     "row": {"rank": 1, "variant_key": "k1", "hgvs_c": "c.1168G>A", "hgvs_p": "p.Gly390Arg",
+             "wt_base_transcript_sense": "G", "mut_base_transcript_sense": "A",
+             "context_transcript_sense": "TGCATGCAACC[A]GGTTCATCAACATCAAGGAACTT", "context_status": "ok"},
+     "expect": {"be_n_guides": 1},
+     "only_guides": ["g9"]},
+
+    {"id": "bracketed_base_disagrees_with_mut_column",
+     "row": {"rank": 1, "variant_key": "k8", "hgvs_c": "c.1168G>A", "hgvs_p": "p.Gly390Arg",
+             "wt_base_transcript_sense": "G", "mut_base_transcript_sense": "A",
+             "context_transcript_sense": "TGCATGCAACC[C]GGTTCATCAACATCAAGGAACTT", "context_status": "ok"},
+     "expect": {"be_status": "skipped (no usable context)", "be_n_guides": 0},
+     "only_guides": []}
+  ]
+}

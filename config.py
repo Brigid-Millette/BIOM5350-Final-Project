@@ -143,6 +143,9 @@ def check_config():
         raise ValueError("config: AF_SIG_FIGS must be at least 1.")
     if DNA_FLANK_PE < DNA_FLANK_BE:
         raise ValueError("config: DNA_FLANK_PE must be >= DNA_FLANK_BE.")
+    if DNA_FLANK_BE < PROTOSPACER_LENGTH + PAM_LENGTH - 1:
+        raise ValueError("config: DNA_FLANK_BE must be at least "
+                         "PROTOSPACER_LENGTH + PAM_LENGTH - 1.") 
     if SPLICE_WINDOW < 1:
         raise ValueError("config: SPLICE_WINDOW must be at least 1.")
     
