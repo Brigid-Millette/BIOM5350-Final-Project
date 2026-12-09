@@ -35,11 +35,14 @@ def main():
         variants, guides, b_warnings = be_evaluator.evaluate(variants)
         warnings += b_warnings
         variants, pe_designs, p_warnings = pe_evaluator.evaluate(
-            variants, skip=inputs["skip_pe"], silent=inputs["silent_edits"] or None)
+            variants, skip=inputs["skip_pe"], silent=inputs["silent_edits"])
         warnings += p_warnings
     except (ValueError, RuntimeError) as err:
         sys.exit(str(err))
-        
+    
+    meta = getattr(clinvar_searcher.search, "last_meta", {})
+    path = output_writer.write_workbook(variants, guides, pe_designs, inputs,
+                                        warnings, meta)    
     if inputs["mode"] == "specific_variant":
         bad = variants[variants["context_status"] == "error"]
         if len(bad):
@@ -49,7 +52,6 @@ def main():
     for w in warnings:
         print(f"Warning: {w}")
 
-    path = output_writer.write_workbook(variants, guides, pe_designs, inputs, warnings)
     print(f"\nScreen design workbook: {path}")
     if inputs["mode"] == "top_n":
         csv = match_clinvar_and_gnomad.save_table(variants, inputs)

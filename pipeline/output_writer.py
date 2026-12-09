@@ -109,7 +109,11 @@ def _autosize(ws):
 
 
 def _run_info(inputs, warnings, meta):
+    silent = inputs.get("silent_edits")
+    if silent is None:
+        silent = config.PE_SILENT_EDITS
     rows = [("Generated", datetime.now().isoformat(timespec="seconds")),
+            
             ("Mode", inputs["mode"]), ("Gene", inputs["gene_name"]),
             ("Disease", inputs["disease_name"]),
             ("n / variant", inputs["n"] or inputs["variant"]),
@@ -121,7 +125,8 @@ def _run_info(inputs, warnings, meta):
             ("Allele frequency", "(exome+genome AC)/(exome+genome AN); missing "
                                  "callset AN filled with gene median"),
             ("Guide positions", ",".join(map(str, config.GUIDE_POSITIONS))),
-            ("Editors", json.dumps(config.EDITORS))]
+            ("Editors", json.dumps(config.EDITORS)),
+            ("Silent edits in PE jobs", "on" if inputs.get("silent_edits") or config.PE_SILENT_EDITS else "off"),]
     rows += [("Warning", w) for w in warnings]
     return pd.DataFrame(rows, columns=["Item", "Value"])
 

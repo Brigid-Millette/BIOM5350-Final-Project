@@ -134,9 +134,11 @@ def build_parser():
                         help=f"skip the confirmation prompt when N > {WARN_N}")
     parser.add_argument("--skip-pe", action="store_true",
                         help="skip prime-editing design (base-editing screen only)")
-    parser.add_argument("--silent-edits", action="store_true",
-                        help="prime editing: also try silent (synonymous) codon edits "
-                             "after the nick, e.g. PAM disruption (slower)")
+    silent = parser.add_mutually_exclusive_group()
+    silent.add_argument("--silent-edits", action="store_true",
+                        help="prime editing: force silent (synonymous) codon edits on")
+    silent.add_argument("--no-silent-edits", action="store_true",
+                        help="prime editing: correction only, no silent edits (faster)")
     return parser
 
 
@@ -183,4 +185,5 @@ def get_user_inputs(argv=None):
 
     return {"disease_name": disease, "gene_name": gene,
             "mode": mode, "n": n, "variant": variant,
-            "skip_pe": args.skip_pe, "silent_edits": args.silent_edits}
+            "skip_pe": args.skip_pe, "silent_edits": (False if args.no_silent_edits
+                             else True if args.silent_edits else None)}

@@ -132,12 +132,12 @@ PE_MAX_VARIANTS = 10             # top-n mode: only the first K variants get PE
 PE_SECONDS_PER_JOB = 60          # only used for the time estimate that is printed
 OPTIPRIME_CACHE_TAG = "optiprime-2026-07-04-PE2-v2"   # change to invalidate cached results 
 
-PE_SILENT_EDITS = False          # default; --silent-edits turns it on for one run
+PE_SILENT_EDITS = True          
 PE_SILENT_MAX_CODONS = 4
 PE_SILENT_MAX_OPTIONS = 4        # per codon, including the unchanged codon
 PE_SILENT_MAX_COMBOS = 64        # TBD: raise only after timing a run
 PE_SILENT_MAX_DISTANCE = 20      # codons must end within this many bases after the nick
-PE_SECONDS_PER_JOB_SILENT = 190  # estimate for the printed time only; measure and update
+PE_SECONDS_PER_JOB_SILENT = 190  # measured 9m20 seconds for 3 jobs
 
 SUMMARY_SHEET = "Summary"
 RUN_INFO_SHEET = "Run info"

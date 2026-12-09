@@ -63,7 +63,11 @@
   
   {"id": "silent_edits_flag", "argv": ["-d", "x", "-g", "ASS1", "-v", "c.1168G>A", "--silent-edits"],
    "result": {"silent_edits": true}},
-  {"id": "silent_edits_default_false", "argv": ["-d", "x", "-g", "ASS1", "-n", "5"],
-   "result": {"silent_edits": false}}
+  {"id": "silent_edits_default_unset", "argv": ["-d", "x", "-g", "ASS1", "-n", "5"],
+   "result": {"silent_edits": null}},
+  {"id": "no_silent_edits_flag", "argv": ["-d", "x", "-g", "ASS1", "-n", "5", "--no-silent-edits"],
+   "result": {"silent_edits": false}},
+  {"id": "silent_flags_exclusive", "argv": ["-d", "x", "-g", "ASS1", "-n", "5", "--silent-edits", "--no-silent-edits"],
+   "exit": 2}
 
 ]

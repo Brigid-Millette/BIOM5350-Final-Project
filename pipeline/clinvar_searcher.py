@@ -424,10 +424,9 @@ def lookup_variant(inputs, data):
 
 
 def search(inputs, data=None):
-    """Entry point used by editing_screen_designer.py. `data` can be supplied
-    (e.g., by tests) to skip the cache check and loading."""
     if data is None:
         data = load_clinvar()
-    if inputs.get("variant"):
-        return lookup_variant(inputs, data)
-    return search_top_variants(inputs, data)
+    result = (lookup_variant(inputs, data) if inputs.get("variant")
+              else search_top_variants(inputs, data))
+    search.last_meta = data.meta          # for the Run info sheet
+    return result
