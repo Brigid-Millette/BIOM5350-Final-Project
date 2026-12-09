@@ -92,7 +92,8 @@ def translate_codon(codon):
 
 
 def coding_segments(tx):
-    """Coding stretches (0-based, half-open) in transcript order."""
+    """Coding stretches (0-based, half-open) in 
+    order."""
     segs = []
     for s, e in tx["exons"]:
         s2, e2 = max(s, tx["cds_start"]), min(e, tx["cds_end"])
