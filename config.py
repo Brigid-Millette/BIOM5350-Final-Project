@@ -30,6 +30,8 @@ MAX_N = 50      # hard upper limit on "top n variants"
 WARN_N = 20     # n above this triggers a confirmation warning
 
 # External data access
+USER_AGENT = "EditingScreenDesigner/1.0 (academic research project)"
+
 REQUEST_TIMEOUT_SECONDS = 30
 MAX_RETRIES = 3                  # maximum retries use exponential backoff (2, 4, 8 s)
 CACHE_MAX_AGE_DAYS = 30          # gnomAD cache (ClinVar uses the HEAD check)
