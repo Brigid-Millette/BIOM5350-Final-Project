@@ -33,12 +33,12 @@ source ~/venv/bin/activate                        # pipeline environment
 
 cd ~/BIOM5350-Final-Project     # run from the repository root
 
-python3 editing_screen_designer.py -d "citrullinemia type I" -g ASS1 -n 3
+python3 editing_screen_designer.py -d "citrullinemia type I" -g ASS1 -v "c.1168G>A"
 ```
 
 This should create an identical excel workbook in: ~//home/user/P00_Final_Project_Data/output.
 
-The cache for this job should already exist within my CoCalc environment and therefore not take long to run. However, if this fails for some reason, be warned that the run could take up to an hour. This is expected.
+The cache for this job should already exist within my CoCalc environment and therefore not take long to run. However, if this fails for some reason, be warned that the run could take ~30 minutes. This is expected.
 
 If venv does not exist on your end, create it with python3 -m venv ~/venv && source ~/venv/bin/activate && pip install -r requirements.txt. Then run the commands as above. Since data for ASS1 is cached (gnomAD, ClinVar, and this variant run within OptiPrime), the run should be short. Runs using a new gene, disease, and/or variant can take longer.
 
