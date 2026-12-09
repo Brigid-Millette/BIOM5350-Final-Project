@@ -53,7 +53,6 @@ def main():
     if inputs["mode"] == "top_n":
         csv = match_clinvar_and_gnomad.save_table(variants, inputs)
         print(f"Variant table (CSV): {csv}")
-    
-       
+        
 if __name__ == "__main__":
     main()
