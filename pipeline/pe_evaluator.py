@@ -222,6 +222,7 @@ def evaluate(df):
                 n_dropped += bad
                 parts.append(d)
         n_failed = sum(j["name"] in failed for j in mine)
+        parts = [p for p in parts if len(p)]      # drop jobs whose designs were all filtered out
         if not parts:
             status = STATUS_TOOL_FAILED if n_failed else STATUS_NO_RESULTS
             infos[vi] = _info(status, len(mine))
