@@ -27,9 +27,11 @@ The primary output of the pipeline is an Excel workbook with one BE sheet and on
 When run from the home/ folder of my CoCalc project, required data and external tools should already be built (reference genome, annotations, caches, output folder, external PE tool, OptiPrime). Execute the following from a terminal within CoCalc:
 
 ```
+git clone git@github.com:Brigid-Millette/BIOM5350-Final-Project.git
+
 source ~/venv/bin/activate                        # pipeline environment
 
-cd ~/P00_Final_Project/BIOM5350-Final-Project     # run from the repository root
+cd ~/BIOM5350-Final-Project     # run from the repository root
 
 python3 editing_screen_designer.py -d "citrullinemia type I" -g ASS1 -v "c.1168G>A"
 ```
