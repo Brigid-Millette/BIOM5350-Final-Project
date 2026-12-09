@@ -67,6 +67,8 @@ Note: --silent-edits and --no-silent-edits are mutually exclusive
 
 ## 3\. Directory Layout
 
+
+
 ```
 /home/user/
 
@@ -110,7 +112,9 @@ Note: --silent-edits and --no-silent-edits are mutually exclusive
 
 │       ├── tools/
 
-│       │   └── make_bgzf_genome.py         # converts UCSC genome to BGZF, readable by pyfaidx
+│       │   ├── images_for_github           # folder of images for the README
+
+│       │   └── make_bgzf_genome.py         # converts UCSC genome to BGZF, readable by pyfai
 
 │       └── tests/
 
@@ -153,7 +157,7 @@ Note: --silent-edits and --no-silent-edits are mutually exclusive
 
 ## 4\. Flow of information in the pipeline
 
-## <img src="/blobs/paste-nxjib5yiz8.png?uuid=634cdd59-a0e4-421a-921f-97f2b55d8403"   width="495px"  height="865px"  style="object-fit:cover"/>
+## <img src="tools/images_for_github/flowchart.png" alt="flowchart" width="500">
 
 ## 5\. Set up from scratch
 
@@ -214,8 +218,7 @@ deactivate
 ## 6\. Configuration Parameters
 
 See config.py to change any configurations. Some of note:
-
-<img src="/blobs/paste-a9l8hlhp3cp.png?uuid=d362e1a9-34c3-4122-acdf-90d792c229fc"   width="630px"  height="838px"  style="object-fit:cover"/>
+## <img src="tools/images_for_github/configtableimage.png" alt="config table" width="500">
 
 ## 7\. Tests
 
@@ -231,8 +234,5 @@ See pytest documentation for optional flag
 
 ## 8\. Data Sources and External Tools
 
-<img src="/blobs/paste-26t51saiesp.png?uuid=b632079e-2cbd-4259-8288-2c228d3b7f8a"   width="632px"  height="362px"  style="object-fit:cover"/>
-
-| 
-| :-- |
+## <img src="tools/images_for_github/databasetableimage.png" alt="database table" width="500">
 
