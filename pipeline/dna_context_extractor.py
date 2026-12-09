@@ -29,7 +29,7 @@ NEW_COLUMNS = [
     "wt_base_transcript_sense", "mut_base_transcript_sense",
     "annotation_transcript", "exon_number", "exon_boundary_distance",
     "splice_adjacent", "ref_check", "codon_check", "position_check",
-    "context_status", "context_messages",
+    "context_status", "context_messages", "context_cds_frame_sense"
 ]
 
 GENEPRED_COLUMNS = [
@@ -112,6 +112,24 @@ def c_to_genomic(c_pos, tx):
         remaining -= e - s
     return None
 
+def c_position(g, tx):
+    """1-based c. number of 0-based genomic position g, or None if not coding."""
+    cum = 0
+    for s, e in coding_segments(tx):
+        if s <= g < e:
+            return cum + (g - s if tx["strand"] == "+" else e - 1 - g) + 1
+        cum += e - s
+    return None
+
+
+def frame_string(tx, start, end):
+    """Codon position per base of genomic window [start, end), in sense order."""
+    chars = []
+    for g in range(start, end):
+        c = c_position(g, tx)
+        chars.append("." if c is None else str((c - 1) % 3 + 1))
+    s = "".join(chars)
+    return s[::-1] if tx["strand"] == "-" else s
 
 def exon_info(pos0, tx):
     """(exon number in transcript order, distance to nearest exon-exon
@@ -323,6 +341,8 @@ def analyze(row, genome, transcripts, flank):
         else res["context_genomic_plus"])
     res.update(wt_base_genomic_plus=ref, mut_base_genomic_plus=alt,
                wt_base_transcript_sense=wt_t, mut_base_transcript_sense=mut_t)
+    res["context_cds_frame_sense"] = (frame_string(tx, start, end)
+                                      if tx is not None else None)
     return finish()
 
 

@@ -59,6 +59,11 @@
    "result": {"skip_pe": true}},
   {"id": "skip_pe_default_false",
    "argv": ["-d", "x", "-g", "ASS1", "-n", "5"],
-   "result": {"skip_pe": false}}
+   "result": {"skip_pe": false}},
+  
+  {"id": "silent_edits_flag", "argv": ["-d", "x", "-g", "ASS1", "-v", "c.1168G>A", "--silent-edits"],
+   "result": {"silent_edits": true}},
+  {"id": "silent_edits_default_false", "argv": ["-d", "x", "-g", "ASS1", "-n", "5"],
+   "result": {"silent_edits": false}}
 
 ]

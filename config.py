@@ -130,7 +130,17 @@ PE_MAX_NICK_TO_EDIT = 20         # TBD: confirm against the tool's longest RTT (
 PE_MAX_PER_PROTOSPACER = 10      # pegRNAs kept per protospacer (diversity)
 PE_MAX_VARIANTS = 10             # top-n mode: only the first K variants get PE
 PE_SECONDS_PER_JOB = 60          # only used for the time estimate that is printed
-OPTIPRIME_CACHE_TAG = "optiprime-2026-07-04-PE2"   # change to invalidate cached results
+OPTIPRIME_CACHE_TAG = "optiprime-2026-07-04-PE2-v2"   # change to invalidate cached results 
+
+PE_SILENT_EDITS = False          # default; --silent-edits turns it on for one run
+PE_SILENT_MAX_CODONS = 4
+PE_SILENT_MAX_OPTIONS = 4        # per codon, including the unchanged codon
+PE_SILENT_MAX_COMBOS = 64        # TBD: raise only after timing a run
+PE_SILENT_MAX_DISTANCE = 20      # codons must end within this many bases after the nick
+PE_SECONDS_PER_JOB_SILENT = 190  # estimate for the printed time only; measure and update
+
+SUMMARY_SHEET = "Summary"
+RUN_INFO_SHEET = "Run info"
 
 # Config validation
 def check_config():
@@ -169,7 +179,9 @@ def check_config():
         raise ValueError("config: DNA_FLANK_PE is too small for the prime-editing window.")
     if PE_MAX_PER_PROTOSPACER < 1 or PE_MAX_VARIANTS < 1:
         raise ValueError("config: PE_MAX_PER_PROTOSPACER and PE_MAX_VARIANTS must be >= 1.")
-
+    if min(PE_SILENT_MAX_CODONS, PE_SILENT_MAX_OPTIONS, PE_SILENT_MAX_COMBOS,
+           PE_SILENT_MAX_DISTANCE) < 1:
+        raise ValueError("config: PE_SILENT_* limits must be >= 1.")
 if not config_checked:
     check_config()
     config_checked = True

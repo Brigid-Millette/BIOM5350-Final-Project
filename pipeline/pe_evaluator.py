@@ -23,6 +23,10 @@ import pandas as pd
 
 import config
 from pipeline.dna_context_extractor import revcomp
+from itertools import product
+from pipeline.dna_context_extractor import revcomp, translate_codon
+
+_CODONS = ["".join(c) for c in product("ACGT", repeat=3)]
 
 STATUS_DESIGNED = "designed"
 STATUS_NO_SITE = "no suitable protospacer"
@@ -36,10 +40,11 @@ STATUS_SKIPPED_FLAG = "skipped (--skip-pe)"
 PE_COLUMNS = ["pe_status", "pe_n_protospacers", "pe_n_designs", "pe_messages"]
 DESIGN_COLUMNS = [
     "variant_rank", "variant_key", "hgvs_c", "hgvs_p", "editor_type",
-    "design_rank", "rank_in_protospacer", "pegRNA_name",
-    "protospacer_strand_transcript", "protospacer_strand_genomic",
-    "protospacer", "pam", "nick_to_edit_distance", "spacer", "RTT_len",
-    "PBS_len", "RTT", "PBS", "extension_3prime", "OptiPrime_score",
+    "design_rank", "rank_in_protospacer", "pegRNA_name", "edit_name",
+    "n_silent_edits", "silent_edits", "protospacer_strand_transcript",
+    "protospacer_strand_genomic", "protospacer", "pam", "nick_to_edit_distance",
+    "spacer", "RTT_len", "PBS_len", "RTT", "PBS", "extension_3prime",
+    "OptiPrime_score",
 ]
 RESULT_COLUMNS = ["pegRNA_name", "edit_name", "RTT_len", "PBS_len", "spacer",
                   "RTT", "PBS", "OptiPrime_score"]
@@ -78,13 +83,73 @@ def parse_context(rec):
     left, _, right = m.groups()
     return left + mut + right, left + wt + right, len(left)
 
+def parse_frame(rec, length):
+    f = rec.get("context_cds_frame_sense")
+    return f if (isinstance(f, str) and len(f) == length
+                 and set(f) <= set(".123")) else None
 
-def candidate_jobs(unedited, edited, idx):
+
+def _silent_plan(e, sense_e, frame, strand, idx, s, end, pattern):
+    """Codons after the nick that may carry silent edits.
+    e: wild-type sequence in the searched strand's orientation.
+    sense_e / frame / idx: the same in transcript-sense orientation.
+    Returns [(job-strand start, [options, original first])] sorted by start."""
+    L = len(sense_e)
+    nick = s + NICK_OFFSET
+    pam_lo = s + config.PROTOSPACER_LENGTH
+    pam_hi = pam_lo + config.PAM_LENGTH
+    plan = []
+    for k in range(L - 2):
+        if frame[k:k + 3] != "123":
+            continue
+        a = k if strand == "sense" else L - 3 - k
+        if a < nick or a + 3 > min(end, nick + config.PE_SILENT_MAX_DISTANCE):
+            continue
+        codon = sense_e[k:k + 3]
+        aa = translate_codon(codon)
+        if aa in ("*", "X"):
+            continue
+        locked = idx - k if k <= idx <= k + 2 else None
+        alts = [c for c in _CODONS
+                if c != codon and translate_codon(c) == aa
+                and (locked is None or c[locked] == codon[locked])]
+        if not alts:
+            continue
+        orig = codon if strand == "sense" else revcomp(codon)
+        scored = []
+        for c in alts:
+            cj = c if strand == "sense" else revcomp(c)
+            new_pam = (e[:a] + cj + e[a + 3:])[pam_lo:pam_hi]
+            keeps_pam = pam_matches(new_pam, pattern)
+            ham = sum(x != y for x, y in zip(cj, orig))
+            scored.append((keeps_pam, ham, cj))      # PAM-disrupting sorts first
+        scored.sort()
+        opts = [orig] + [c for _, _, c in scored][:config.PE_SILENT_MAX_OPTIONS - 1]
+        touches_pam = a < pam_hi and a + 3 > pam_lo
+        plan.append((not touches_pam, a, opts))
+    plan.sort(key=lambda t: (t[0], t[1]))             # PAM codons first, then nearest
+    chosen = [[a, opts] for _, a, opts in plan[:config.PE_SILENT_MAX_CODONS]]
+
+    def combos():
+        n = 1
+        for _, o in chosen:
+            n *= len(o)
+        return n
+    while chosen and combos() > config.PE_SILENT_MAX_COMBOS:
+        if len(chosen[-1][1]) > 2:
+            chosen[-1][1].pop()
+        else:
+            chosen.pop()
+    return sorted((a, o) for a, o in chosen)
+
+def candidate_jobs(unedited, edited, idx, frame=None, silent=False):
     """All qualifying protospacers on both strands, each with its job
-    sequences. Coordinates in the dicts are relative to the strand searched."""
+    sequences. With silent=True and a reading frame, synonymous codon options
+    after the nick are added as extra edit_segments."""
     pad, down = config.PE_PAD_UPSTREAM, config.PE_DOWNSTREAM_AFTER_PAM
     plen, pam_len = config.PROTOSPACER_LENGTH, config.PAM_LENGTH
     pattern = config.CAS_VARIANTS["SpCas9"]["pam"]
+    use_silent = bool(silent and frame)
     jobs = []
     for strand in ("sense", "antisense"):
         u, e, i = unedited, edited, idx
@@ -105,10 +170,25 @@ def candidate_jobs(unedited, edited, idx):
             if set(ju) - set("ACGT"):
                 continue
             k = i - start
+            chosen = (_silent_plan(e, edited, frame, strand, idx, s, end, pattern)
+                      if use_silent else [])
+            if chosen:
+                segs, pos = [], 0
+                for a, opts in chosen:
+                    r = a - start
+                    if r > pos:
+                        segs.append([je[pos:r]])
+                    segs.append(opts)
+                    pos = r + 3
+                if pos < len(je):
+                    segs.append([je[pos:]])
+            else:
+                segs = [[je[:k]], [je[k]], [je[k + 1:]]]
             jobs.append({
                 "strand": strand, "site": s, "protospacer": u[s: s + plen],
                 "pam": pam, "distance": distance, "unedited": ju,
-                "edit_segments": [[je[:k]], [je[k]], [je[k + 1:]]],
+                "edit_segments": segs, "edited_plain": je,
+                "nick_rel": pad + NICK_OFFSET, "silent": bool(chosen),
             })
     return jobs
 
@@ -174,6 +254,14 @@ def _run_uncached(jobs):
         for j in jobs:
             if result_file(j["name"]).exists():
                 results[j["name"]] = pd.read_csv(result_file(j["name"]), sep="\t")
+        for j in jobs:
+            if result_file(j["name"]).exists():
+                res = pd.read_csv(result_file(j["name"]), sep="\t")
+                mapping = out / j["name"] / "edit_mapping.txt.gz"
+                if mapping.exists():
+                    res = res.merge(pd.read_csv(mapping, sep="\t")[["edit_name", "edited_seq"]],
+                                    on="edit_name", how="left")
+                results[j["name"]] = res
     return results, failed
 
 
@@ -198,10 +286,11 @@ def run_optiprime(jobs):
             except (OSError, ValueError):
                 pass                      # unreadable cache entry: recompute
     todo = [j for k, j in unique.items() if k not in have]
+    secs = sum(config.PE_SECONDS_PER_JOB_SILENT if j.get("silent")
+               else config.PE_SECONDS_PER_JOB for j in todo)
     print(f"OptiPrime: {len(jobs)} job(s), {len(unique)} unique, "
           f"{len(have)} cached, {len(todo)} to run"
-          + (f" (about {len(todo) * config.PE_SECONDS_PER_JOB / 60:.0f} min)."
-             if todo else "."))
+          + (f" (about {secs / 60:.0f} min)." if todo else "."))
 
     failed_by_key = {}
     if todo:
@@ -223,13 +312,27 @@ def run_optiprime(jobs):
 
 
 # Assembling the design table
+def _silent_diff(plain, seq, nick):
+    if not isinstance(seq, str) or len(seq) != len(plain):
+        return ""
+    return "; ".join(f"+{p - nick + 1}:{plain[p]}>{seq[p]}"
+                     for p in range(len(plain)) if plain[p] != seq[p])
+
+
 def _designs_for(job, res, rec):
-    d = res[RESULT_COLUMNS].copy()
+    cols = RESULT_COLUMNS + (["edited_seq"] if "edited_seq" in res.columns else [])
+    d = res[cols].copy()
     d["spacer"] = d["spacer"].str.upper()
     # the tool may add or swap the spacer's first base for U6 transcription
     ok = d["spacer"].str[-(config.PROTOSPACER_LENGTH - 1):] == job["protospacer"][1:]
     n_bad = int((~ok).sum())
     d = d[ok].copy()
+    if "edited_seq" in d.columns and job.get("edited_plain"):
+        d["silent_edits"] = d["edited_seq"].map(
+            lambda s: _silent_diff(job["edited_plain"], s, job["nick_rel"]))
+    else:
+        d["silent_edits"] = ""
+    d["n_silent_edits"] = d["silent_edits"].map(lambda x: len(x.split(";")) if x else 0)
     d["extension_3prime"] = d["RTT"] + d["PBS"]
     d["protospacer_strand_transcript"] = job["strand"]
     d["protospacer_strand_genomic"] = _genomic_strand(rec.get("strand"), job["strand"])
@@ -243,7 +346,9 @@ def _info(status, n_proto=0, n_designs=0, message=""):
             "pe_n_designs": n_designs, "pe_messages": message}
 
 
-def evaluate(df, skip=False):
+def evaluate(df, skip=False, silent=None):
+    if silent is None:
+        silent = config.PE_SILENT_EDITS
     df = df.reset_index(drop=True)
     recs = df.to_dict("records")
 
@@ -254,6 +359,7 @@ def evaluate(df, skip=False):
         return out, pd.DataFrame(columns=DESIGN_COLUMNS), []
 
     infos, jobs, n_with_sites, n_capped = {}, [], 0, 0
+    warnings_no_frame = 0
     for vi, rec in enumerate(recs):
         if rec.get("context_status") == "error":
             infos[vi] = _info(STATUS_CONTEXT_FAILED)
@@ -263,7 +369,10 @@ def evaluate(df, skip=False):
             infos[vi] = _info(STATUS_NO_CONTEXT,
                               message="context missing or bracketed base disagrees")
             continue
-        cands = candidate_jobs(*parsed)
+        frame = parse_frame(rec, len(parsed[0]))
+        if silent and frame is None:
+            warnings_no_frame += 1
+        cands = candidate_jobs(*parsed, frame=frame, silent=silent)
         if not cands:
             infos[vi] = _info(STATUS_NO_SITE)
             continue
@@ -338,7 +447,11 @@ def evaluate(df, skip=False):
             k=len(failed), examples="; ".join(list(failed)[:3])))
     if n_dropped:
         warnings.append(WARN_SPACER.format(k=n_dropped))
-
+    if warnings_no_frame:
+        warnings.append(f"Silent edits were skipped for {warnings_no_frame} variant(s) "
+                        "because no reading frame was available (transcript missing "
+                        "from the annotation).")
+    
     counts = out["pe_status"].value_counts()
     print(f"Prime editing: {len(out)} variant(s): "
           f"{counts.get(STATUS_DESIGNED, 0)} designed "

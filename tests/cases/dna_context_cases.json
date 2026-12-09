@@ -29,7 +29,7 @@
                 "wt_base_genomic_plus": "C", "mut_base_genomic_plus": "T",
                 "wt_base_transcript_sense": "C", "mut_base_transcript_sense": "T",
                 "exon_number": 1, "exon_boundary_distance": 3, "splice_adjacent": false,
-                "annotation_transcript": "NM_TEST.1"}},
+                "annotation_transcript": "NM_TEST.1", "context_cds_frame_sense": ".12312312.."}},
 
     {"id": "plus_splice_adjacent_codon_spans_intron",
      "row": {"variant_key": "1-20-A-G", "chromosome": "1", "position": 20, "ref": "A", "alt": "G",
@@ -45,7 +45,7 @@
                 "context_genomic_plus": "GGTCA[A]CCATA", "context_transcript_sense": "TATGG[T]TGACC",
                 "wt_base_genomic_plus": "G", "mut_base_genomic_plus": "A",
                 "wt_base_transcript_sense": "C", "mut_base_transcript_sense": "T",
-                "exon_number": 1, "exon_boundary_distance": 3, "splice_adjacent": false}},
+                "exon_number": 1, "exon_boundary_distance": 3, "splice_adjacent": false, "context_cds_frame_sense": ".12312312.."}},
 
     {"id": "ref_mismatch",
      "row": {"variant_key": "1-18-C-T", "chromosome": "1", "position": 18, "ref": "C", "alt": "T",
@@ -77,7 +77,7 @@
      "row": {"variant_key": "1-17-C-T", "chromosome": "1", "position": 17, "ref": "C", "alt": "T",
              "strand": "+", "hgvs_c": "c.5C>T", "hgvs_p": "p.Ala2Val", "transcript": "NM_NONE.1"},
      "expect": {"context_status": "warning", "ref_check": "pass", "codon_check": "unverifiable",
-                "position_check": "unverifiable", "context_genomic_plus": "TATGG[T]TGACC"},
+                "position_check": "unverifiable", "context_genomic_plus": "TATGG[T]TGACC", "context_cds_frame_sense": null},
      "messages_contain": ["not in annotation"]},
 
     {"id": "unknown_chromosome",

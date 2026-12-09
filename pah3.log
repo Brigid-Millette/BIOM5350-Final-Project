@@ -1,0 +1,82 @@
+Mode: top_n | gene: PAH | disease: Phenylketonuria | n: 3 | variant: None
+
+ClinVar cache is current (source dated Mon, 30 Nov 2026 14:03:58 GMT).
+ClinVar: 1003 coding SNV records for PAH / 'Phenylketonuria'; 582 are P/LP, of which 578 are missense/nonsense.
+gnomAD: using cached response for PAH (gnomad_gnomad_r4_PAH.json).
+gnomAD: 2,899 variants for PAH (2,397 with allele count > 0).
+Matching: 578 ClinVar P/LP variants -> 303 in gnomAD with AF > 0, 7 in gnomAD with AF = 0, 268 not in gnomAD.
+DNA context: 3 variant(s): 3 ok, 0 with warnings, 0 failed; 0 splice-adjacent.
+Base editing: 3 variant(s): 3 amenable (1 ABE, 2 CBE), 0 not base-editable, 0 skipped; 21 candidate guide(s).
+  PE site: sense     ACTTTGCTGCCACAATACCT TGG  nick-to-edit distance 4
+  PE site: antisense TGGGTCGTAGCGAACTGAGA AGG  nick-to-edit distance 10
+  PE site: antisense GGGTCGTAGCGAACTGAGAA GGG  nick-to-edit distance 9
+  PE site: antisense TAGCGAACTGAGAAGGGCCA AGG  nick-to-edit distance 3
+  PE site: antisense TCATCTTTCTTTAAACGAGA AGG  nick-to-edit distance 17
+  PE site: antisense GAGAAGGTCTAGATTCAGTG TGG  nick-to-edit distance 1
+  PE site: sense     TGGTTTCCGCCTCCGACCTG CGG  nick-to-edit distance 4
+  PE site: antisense AGAAATCCCGAGAGGAAAGC AGG  nick-to-edit distance 13
+  PE site: antisense GAGGAAAGCAGGCCAGCCGC AGG  nick-to-edit distance 2
+OptiPrime: 9 job(s), 9 unique, 0 cached, 9 to run (about 9 min).
+Prime editing: 3 variant(s): 3 designed (9 protospacer job(s), 90 pegRNA(s) kept), 0 without a usable protospacer, 0 over the variant cap, 0 failed, 0 skipped.
+
+   rank variation_id gene   transcript     hgvs_c       hgvs_p consequence classification             review_status  num_submitters          disease chromosome   position ref alt strand       variant_key genome_build  \
+0     1          577  PAH  NM_000277.3  c.1222C>T  p.Arg408Trp    missense     Pathogenic  reviewed by expert panel              45  Phenylketonuria         12  102840493   G   A      -  12-102840493-G-A       GRCh38   
+1     2          636  PAH  NM_000277.3   c.194T>C   p.Ile65Thr    missense     Pathogenic  reviewed by expert panel              31  Phenylketonuria         12  102894893   A   G      -  12-102894893-A-G       GRCh38   
+2     3          632  PAH  NM_000277.3   c.734T>C  p.Val245Ala    missense     Pathogenic  reviewed by expert panel              27  Phenylketonuria         12  102852923   A   G      -  12-102852923-A-G       GRCh38   
+
+   allele_frequency      ac         an gnomad_hgvs_c an_imputed  in_gnomad            ranking_basis  ranking_af                                                   context_genomic_plus  \
+0          0.001324  2136.0  1613656.0     c.1222C>T      False       True  gnomAD allele frequency     0.00130  TACTTACTGTTAATGGAATCAGCCAAAATCTTAAGCTGCTGGGTATTGTCCAAGACCTCAATCCTT...   
+1          0.000600   969.0  1613738.0      c.194T>C      False       True  gnomAD allele frequency     0.00060  CAAGATCTTGATGATGTTTGTCAGAGCAGGCAGGCTACGTTTATCCAAATGGGTGAAAAATTCATA...   
+2          0.000537   866.0  1614142.0      c.734T>C      False       True  gnomAD allele frequency     0.00054  GGTATACATGGGCTTGGATCCATGTCTGATGTACTGTGTGCAGTGGAAGACTCGGAAGGCCAGGCC...   
+
+                                                context_transcript_sense wt_base_genomic_plus mut_base_genomic_plus wt_base_transcript_sense mut_base_transcript_sense annotation_transcript  exon_number  \
+0  AAATGCCACTGAGAACTCTCTTAAGACTACCTTTCTCCAAATGGTGCCCTTCACTCAAGCCTGTGG...                    G                     A                        C                         T           NM_000277.3           12   
+1  CTGTTCTGGTTCTGCATCTTTGGCCTGCGTTAGTTCCAGTGACTGTCTCCTCACCCTCCCCATTCT...                    A                     G                        T                         C           NM_000277.3            3   
+2  TACCTAAAGGTCTCCTAGTGCCTCTGACTCAGTGGTGATGAGCTTTGAGTTTTCTTTCTTCTTTTC...                    A                     G                        T                         C           NM_000277.3            7   
+
+   exon_boundary_distance  splice_adjacent ref_check codon_check position_check context_status context_messages                                                context_cds_frame_sense be_status be_editor be_edit_strand  \
+0                      22            False      pass        pass           pass             ok                   .....................................................................  amenable       ABE      antisense   
+1                      25            False      pass        pass           pass             ok                   .....................................................................  amenable       CBE          sense   
+2                      27            False      pass        pass           pass             ok                   .....................................................................  amenable       CBE          sense   
+
+  be_guide_strand_edit  be_n_guides be_messages pe_status  pe_n_protospacers  pe_n_designs pe_messages  
+0                  A>G            7              designed                  4            40              
+1                  C>T            7              designed                  2            20              
+2                  C>T            7              designed                  3            30              
+       hgvs_c editor_type edit_strand guide_name      protospacer_marked  pam compatible_cas_variants
+0   c.1222C>T         ABE   antisense         g3  CC[A]AGGTATTGTGGCAGCAA  AGT                SpG;SpRY
+1   c.1222C>T         ABE   antisense         g4  GCC[A]AGGTATTGTGGCAGCA  AAG                    SpRY
+2   c.1222C>T         ABE   antisense         g5  GGCC[A]AGGTATTGTGGCAGC  AAA                    SpRY
+3   c.1222C>T         ABE   antisense         g6  GGGCC[A]AGGTATTGTGGCAG  CAA                    SpRY
+4   c.1222C>T         ABE   antisense         g7  AGGGCC[A]AGGTATTGTGGCA  GCA                    SpRY
+5   c.1222C>T         ABE   antisense         g8  AAGGGCC[A]AGGTATTGTGGC  AGC                SpG;SpRY
+6   c.1222C>T         ABE   antisense         g9  GAAGGGCC[A]AGGTATTGTGG  CAG                    SpRY
+7    c.194T>C         CBE       sense         g3  CA[C]TGAATCTAGACCTTCTC  GTT                    SpRY
+8    c.194T>C         CBE       sense         g4  ACA[C]TGAATCTAGACCTTCT  CGT                SpG;SpRY
+9    c.194T>C         CBE       sense         g5  CACA[C]TGAATCTAGACCTTC  TCG                    SpRY
+10   c.194T>C         CBE       sense         g6  CCACA[C]TGAATCTAGACCTT  CTC                    SpRY
+11   c.194T>C         CBE       sense         g7  CCCACA[C]TGAATCTAGACCT  TCT                    SpRY
+12   c.194T>C         CBE       sense         g8  ACCCACA[C]TGAATCTAGACC  TTC                    SpRY
+13   c.194T>C         CBE       sense         g9  GACCCACA[C]TGAATCTAGAC  CTT                    SpRY
+                                                                                         n      best
+hgvs_c    protospacer_strand_transcript protospacer          pam nick_to_edit_distance              
+c.1222C>T antisense                     GGGTCGTAGCGAACTGAGAA GGG 9                      10  0.460803
+                                        TAGCGAACTGAGAAGGGCCA AGG 3                      10  0.391761
+                                        TGGGTCGTAGCGAACTGAGA AGG 10                     10  0.349963
+c.194T>C  antisense                     GAGAAGGTCTAGATTCAGTG TGG 1                      10  0.263612
+c.734T>C  antisense                     GAGGAAAGCAGGCCAGCCGC AGG 2                      10  0.247194
+          sense                         TGGTTTCCGCCTCCGACCTG CGG 4                      10  0.238387
+c.1222C>T sense                         ACTTTGCTGCCACAATACCT TGG 4                      10  0.132448
+c.734T>C  antisense                     AGAAATCCCGAGAGGAAAGC AGG 13                     10  0.094629
+c.194T>C  antisense                     TCATCTTTCTTTAAACGAGA AGG 17                     10  0.029381
+      hgvs_c           protospacer  pam edit_name  RTT_len  PBS_len silent_edits  OptiPrime_score
+0  c.1222C>T  GGGTCGTAGCGAACTGAGAA  GGG        PE       18       12                      0.460803
+1  c.1222C>T  GGGTCGTAGCGAACTGAGAA  GGG        PE       18       14                      0.448173
+2  c.1222C>T  GGGTCGTAGCGAACTGAGAA  GGG        PE       18       13                      0.445776
+3  c.1222C>T  GGGTCGTAGCGAACTGAGAA  GGG        PE       18       15                      0.434637
+4  c.1222C>T  GGGTCGTAGCGAACTGAGAA  GGG        PE       22       12                      0.432174
+5  c.1222C>T  GGGTCGTAGCGAACTGAGAA  GGG        PE       21       12                      0.422409
+6  c.1222C>T  GGGTCGTAGCGAACTGAGAA  GGG        PE       18       11                      0.422323
+7  c.1222C>T  GGGTCGTAGCGAACTGAGAA  GGG        PE       22       14                      0.418099
+
+Saved 3 variants to /home/user/P00_Final_Project_Data/output/PAH_Phenylketonuria_top3_variants.csv

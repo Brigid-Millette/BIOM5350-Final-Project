@@ -8,7 +8,7 @@ import pytest
 
 import config
 from pipeline import pe_evaluator as pe
-from pipeline.dna_context_extractor import revcomp
+from pipeline.dna_context_extractor import revcomp, translate_codon
 
 EX = json.load(open(Path(__file__).parent / "cases" / "pe_cases.json",
                     encoding="utf-8"))["example"]
@@ -172,3 +172,53 @@ def test_pe_skips_failed_context_without_calling_tool(monkeypatch):
     monkeypatch.setattr(pe, "run_optiprime", boom)
     out, designs, _ = pe.evaluate(pd.DataFrame([example_row(context_status="error")]))
     assert out.iloc[0]["pe_status"] == "skipped (DNA context failed)" and len(designs) == 0
+    
+def example_frame():
+    # codons start at index 21 (the first base after the nick)
+    return "".join(str((k - 21) % 3 + 1) for k in range(len(EX["unedited"])))
+
+
+def test_pe_silent_pam_codon_first(monkeypatch):
+    monkeypatch.setattr(config, "PE_SILENT_MAX_CODONS", 1)
+    monkeypatch.setattr(config, "PE_SILENT_MAX_OPTIONS", 4)
+    u, e, i = pe.parse_context(example_row())
+    j = [x for x in pe.candidate_jobs(u, e, i, frame=example_frame(), silent=True)
+         if x["strand"] == "sense"][0]
+    segs = j["edit_segments"]
+    assert segs[0] == [e[:24]] and segs[2] == [e[27:]]
+    assert segs[1] == ["AGG", "AGA", "CGA", "CGC"]    # PAM-disrupting options first
+    assert "".join(s[0] for s in segs) == e
+    assert j["silent"] is True
+
+
+def test_pe_silent_off_gives_plain_segments():
+    u, e, i = pe.parse_context(example_row())
+    j = [x for x in pe.candidate_jobs(u, e, i, frame=example_frame(), silent=False)
+         if x["strand"] == "sense"][0]
+    assert len(j["edit_segments"]) == 3 and not j["silent"]
+
+
+def test_pe_silent_codons_synonymous_downstream_both_strands():
+    u, e, i = pe.parse_context(example_row())
+    ru, re_, ri = revcomp(u), revcomp(e), len(u) - 1 - i
+    seen = set()
+    for j in pe.candidate_jobs(ru, re_, ri, frame=example_frame(), silent=True):
+        pos = 0
+        for seg in j["edit_segments"]:
+            if len(seg) > 1:
+                assert pos >= config.PE_PAD_UPSTREAM + pe.NICK_OFFSET
+                sense = [o if j["strand"] == "sense" else revcomp(o) for o in seg]
+                assert len({translate_codon(o) for o in sense}) == 1
+                seen.add(j["strand"])
+            pos += len(seg[0])
+    assert "antisense" in seen
+
+
+def test_pe_silent_edits_reported():
+    job = {"protospacer": "GAAGTCACTGGTGGGCTGTG", "strand": "sense", "pam": "AGG",
+           "distance": 4, "edited_plain": "ACGTACGT", "nick_rel": 2}
+    res = pd.DataFrame(EX["results"][:2])
+    res["edited_seq"] = ["ACGTACGT", "ACATACGA"]
+    d, _ = pe._designs_for(job, res, {"strand": "+"})
+    assert list(d["silent_edits"]) == ["", "+1:G>A; +6:T>A"]
+    assert list(d["n_silent_edits"]) == [0, 2]
