@@ -88,8 +88,10 @@ def sheet_name(rank, hgvs_p, kind, used):
 
 
 def _write_block(writer, sheet, title_rows, table, startrow):
-    pd.DataFrame(title_rows).to_excel(writer, sheet_name=sheet, header=False,
-                                      index=False, startrow=0)
+    width = max((len(r) for r in title_rows), default=1)
+    padded = [list(r) + [None] * (width - len(r)) for r in title_rows]
+    pd.DataFrame(padded).to_excel(writer, sheet_name=sheet, header=False,
+                                  index=False, startrow=0)
     table.to_excel(writer, sheet_name=sheet, index=False, startrow=startrow)
 
 
@@ -136,6 +138,9 @@ def output_path(inputs):
 
 def write_workbook(variants, be_guides, pe_designs, inputs, warnings=(), meta=None):
     """Returns the path of the written workbook."""
+    if "rank" not in variants.columns:
+        variants = variants.copy()
+        variants.insert(0, "rank", range(1, len(variants) + 1))
     config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     path = output_path(inputs)
     used = {config.SUMMARY_SHEET, config.RUN_INFO_SHEET}

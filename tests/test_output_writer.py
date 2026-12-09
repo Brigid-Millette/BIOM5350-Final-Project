@@ -76,3 +76,15 @@ def test_output_skips_context_failed_variants(monkeypatch, tmp_path):
     wb = load_workbook(ow.write_workbook(variants, guides().iloc[0:0],
                                          pd.DataFrame(columns=["variant_key"]), inputs))
     assert wb.sheetnames == ["Summary", "Run info"]
+    
+def test_output_variant_mode_without_rank(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "OUTPUT_DIR", tmp_path)
+    variants = pd.DataFrame([{"variant_key": "k1", "hgvs_c": "c.1G>A", "hgvs_p": "p.Gly1Arg",
+                              "context_status": "ok", "be_status": "amenable", "be_editor": "ABE",
+                              "pe_status": "skipped (--skip-pe)", "gene": "G", "disease": "D",
+                              "strand": "+"}])
+    inputs = {"mode": "specific_variant", "n": None, "variant": "c.1G>A",
+              "gene_name": "G", "disease_name": "D"}
+    wb = load_workbook(ow.write_workbook(variants, guides(),
+                                         pd.DataFrame(columns=["variant_key"]), inputs))
+    assert wb.sheetnames == ["Summary", "01_Gly1Arg_BE", "Run info"]

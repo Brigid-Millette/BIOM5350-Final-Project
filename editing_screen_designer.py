@@ -29,6 +29,7 @@ def main():
             warnings += m_warnings
         else:
             variants = clinvar_df
+            variants.insert(0, "rank", range(1, len(variants) + 1))
         variants, c_warnings = dna_context_extractor.add_context(variants)
         warnings += c_warnings
         variants, guides, b_warnings = be_evaluator.evaluate(variants)
@@ -38,7 +39,7 @@ def main():
         warnings += p_warnings
     except (ValueError, RuntimeError) as err:
         sys.exit(str(err))
-
+        
     if inputs["mode"] == "specific_variant":
         bad = variants[variants["context_status"] == "error"]
         if len(bad):
