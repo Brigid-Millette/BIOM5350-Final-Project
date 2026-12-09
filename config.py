@@ -126,7 +126,11 @@ OPTIPRIME_TIMEOUT_SECONDS = 3600
 PE_PAD_UPSTREAM = 4              # bases before the protospacer (tool requirement)
 PE_DOWNSTREAM_AFTER_PAM = 60     # bases after the PAM; must exceed the longest RTT
 PE_MIN_NICK_TO_EDIT = 1          # 1 = edit is the first base after the nick
-PE_MAX_NICK_TO_EDIT = 30         # TBD: confirm against the tool's longest RTT (d + 8)
+PE_MAX_NICK_TO_EDIT = 20         # TBD: confirm against the tool's longest RTT (d + 8)
+PE_MAX_PER_PROTOSPACER = 10      # pegRNAs kept per protospacer (diversity)
+PE_MAX_VARIANTS = 10             # top-n mode: only the first K variants get PE
+PE_SECONDS_PER_JOB = 60          # only used for the time estimate that is printed
+OPTIPRIME_CACHE_TAG = "optiprime-2026-07-04-PE2"   # change to invalidate cached results
 
 # Config validation
 def check_config():
@@ -163,6 +167,8 @@ def check_config():
     if DNA_FLANK_PE < max(PE_MAX_NICK_TO_EDIT + PE_PAD_UPSTREAM + PROTOSPACER_LENGTH,
                           PE_DOWNSTREAM_AFTER_PAM + PAM_LENGTH + 3):
         raise ValueError("config: DNA_FLANK_PE is too small for the prime-editing window.")
+    if PE_MAX_PER_PROTOSPACER < 1 or PE_MAX_VARIANTS < 1:
+        raise ValueError("config: PE_MAX_PER_PROTOSPACER and PE_MAX_VARIANTS must be >= 1.")
 
 if not config_checked:
     check_config()

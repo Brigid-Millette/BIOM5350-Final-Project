@@ -49,6 +49,16 @@
    "stdout_contains": ["Warning", "Proceeding"]},
   {"id": "n_above_warn_no_stdin",
    "argv": ["-d", "x", "-g", "ASS1", "-n", "{WARN_N+1}"], "stdin": "EOF",
-   "exit": 1, "stdout_contains": ["rerun with --yes"]}
+   "exit": 1, "stdout_contains": ["rerun with --yes"]},
+  
+  {"id": "skip_pe_variant_mode",
+   "argv": ["-d", "x", "-g", "ASS1", "-v", "c.1168G>A", "--skip-pe"],
+   "result": {"skip_pe": true}},
+  {"id": "skip_pe_top_n_mode",
+   "argv": ["-d", "x", "-g", "ASS1", "-n", "5", "--skip-pe"],
+   "result": {"skip_pe": true}},
+  {"id": "skip_pe_default_false",
+   "argv": ["-d", "x", "-g", "ASS1", "-n", "5"],
+   "result": {"skip_pe": false}}
 
 ]

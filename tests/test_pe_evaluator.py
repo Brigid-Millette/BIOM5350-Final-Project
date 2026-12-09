@@ -90,6 +90,64 @@ def test_pe_output_cap(monkeypatch):
     assert list(designs["pegRNA_name"]) == ["PE_R26_P13", "PE_R21_P8"]
 
 
+def test_pe_per_protospacer_cap(monkeypatch):
+    monkeypatch.setattr(config, "PE_MAX_PER_PROTOSPACER", 2)
+    monkeypatch.setattr(pe, "run_optiprime", fake_runner)
+    _, designs, _ = pe.evaluate(pd.DataFrame([example_row()]))
+    assert list(designs["pegRNA_name"]) == ["PE_R26_P13", "PE_R21_P8"]
+    assert list(designs["rank_in_protospacer"]) == [1, 2]
+
+
+def test_pe_variant_cap(monkeypatch):
+    monkeypatch.setattr(config, "PE_MAX_VARIANTS", 1)
+    monkeypatch.setattr(pe, "run_optiprime", fake_runner)
+    out, designs, warnings = pe.evaluate(
+        pd.DataFrame([example_row(), example_row(rank=2)]))
+    assert list(out["pe_status"]) == ["designed", "skipped (PE variant cap)"]
+    assert set(designs["variant_rank"]) == {1}
+    assert any("first 1 variant" in w for w in warnings)
+
+
+def test_pe_skip_flag_never_calls_tool(monkeypatch):
+    def boom(jobs):
+        raise AssertionError("tool should not run")
+    monkeypatch.setattr(pe, "run_optiprime", boom)
+    out, designs, _ = pe.evaluate(pd.DataFrame([example_row()]), skip=True)
+    assert out.iloc[0]["pe_status"] == "skipped (--skip-pe)" and len(designs) == 0
+
+
+def test_pe_cache_and_dedup(monkeypatch, tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "DESIGN_PE.py").write_text("")
+    (tmp_path / "python").write_text("")
+    monkeypatch.setattr(config, "OPTIPRIME_SRC", src)
+    monkeypatch.setattr(config, "OPTIPRIME_PYTHON", tmp_path / "python")
+    monkeypatch.setattr(config, "CACHE_DIR", tmp_path / "cache")
+    calls = []
+
+    def fake_call(job_list, tmp, out, tag):
+        calls.append([j["name"] for j in job_list])
+        for j in job_list:
+            d = out / j["name"]
+            d.mkdir(parents=True)
+            pd.DataFrame(EX["results"]).to_csv(
+                d / "full_results.txt.gz", sep="\t", index=False, compression="gzip")
+        return 0, ""
+    monkeypatch.setattr(pe, "_call", fake_call)
+
+    def job(name, seq):
+        return {"name": name, "unedited": seq,
+                "edit_segments": [[seq[:2]], ["G"], [seq[3:]]]}
+
+    r1, f1 = pe.run_optiprime([job("a", "ACGTAC"), job("b", "ACGTAC")])
+    assert calls == [["a"]] and set(r1) == {"a", "b"} and not f1   # deduplicated
+    pe.run_optiprime([job("a", "ACGTAC")])
+    assert len(calls) == 1                                          # served from cache
+    pe.run_optiprime([job("c", "ACGTAG")])
+    assert len(calls) == 2                                          # new sequence runs
+
+
 def test_pe_mismatched_spacer_dropped(monkeypatch):
     def bad(jobs):
         res = pd.DataFrame(EX["results"]).assign(spacer="CCCCCCCCCCCCCCCCCCCC")

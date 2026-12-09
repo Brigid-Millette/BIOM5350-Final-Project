@@ -132,6 +132,8 @@ def build_parser():
 
     parser.add_argument("-y", "--yes", action="store_true",
                         help=f"skip the confirmation prompt when N > {WARN_N}")
+    parser.add_argument("--skip-pe", action="store_true",
+                        help="skip prime-editing design (base-editing screen only)")
     return parser
 
 
@@ -177,4 +179,5 @@ def get_user_inputs(argv=None):
         sys.exit("Aborted by user.")
 
     return {"disease_name": disease, "gene_name": gene,
-            "mode": mode, "n": n, "variant": variant}
+            "mode": mode, "n": n, "variant": variant,
+            "skip_pe": args.skip_pe}

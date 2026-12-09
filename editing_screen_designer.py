@@ -33,7 +33,8 @@ def main():
         warnings += c_warnings
         variants, guides, b_warnings = be_evaluator.evaluate(variants)
         warnings += b_warnings
-        variants, pe_designs, p_warnings = pe_evaluator.evaluate(variants)
+        variants, pe_designs, p_warnings = pe_evaluator.evaluate(
+            variants, skip=inputs["skip_pe"])
         warnings += p_warnings
     except (ValueError, RuntimeError) as err:
         sys.exit(str(err))
@@ -52,10 +53,13 @@ def main():
     with pd.option_context("display.max_columns", None, "display.width", 220):
         print(guides[["hgvs_c", "editor_type", "edit_strand", "guide_name",
                       "protospacer_marked", "pam", "compatible_cas_variants"]].head(14))
-    with pd.option_context("display.max_columns", None, "display.width", 220):
-        print(pe_designs[["hgvs_c", "design_rank", "protospacer_strand_transcript",
-                          "protospacer", "pam", "RTT_len", "PBS_len",
-                          "OptiPrime_score"]].head(10))
+    if len(pe_designs):
+        with pd.option_context("display.max_columns", None, "display.width", 220):
+            print(pe_designs.groupby(
+                ["hgvs_c", "protospacer_strand_transcript", "protospacer", "pam",
+                 "nick_to_edit_distance"])["OptiPrime_score"]
+                .agg(n="size", best="max").sort_values("best", ascending=False)
+                .head(15))
     if inputs["mode"] == "top_n":
         path = match_clinvar_and_gnomad.save_table(variants, inputs)
         print(f"\nSaved {len(variants)} variants to {path}")
