@@ -20,7 +20,7 @@ CACHE_DIR = DATA_DIR / "cache"            # cached ClinVar/gnomAD downloads
 OUTPUT_DIR = BASE_DIR / "output"          # display output sheets
 
 GENOME_BUILD = "GRCh38"
-GENOME_FASTA = DATA_DIR / "genome" / "hg38.fa" #genome build   
+GENOME_FASTA = DATA_DIR / "genome" / "hg38.fa.gz" #genome build. BGZF-compressed via make_bgzf_genome.py  
 REFSEQ_ANNOTATION = DATA_DIR / "genome" / "ncbiRefSeq.txt.gz" #UCSC genePred table
 
 SPLICE_WINDOW = 3 #flags variants within this many bases of an exon-exon junction

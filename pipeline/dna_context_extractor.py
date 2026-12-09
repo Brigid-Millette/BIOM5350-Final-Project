@@ -56,8 +56,14 @@ AA3 = {"A": "Ala", "R": "Arg", "N": "Asn", "D": "Asp", "C": "Cys", "Q": "Gln",
        "Y": "Tyr", "V": "Val", "*": "Ter", "X": "???"}
 
 MSG_NO_GENOME = (
-    "Error! Reference genome not found at {path}. Download hg38.fa from UCSC "
-    "(see README) and unpack it there.")
+    "Error! Reference genome not found at {path}. Build it with "
+    "tools/make_bgzf_genome.py (see README).")
+
+MSG_BAD_GENOME = (
+    "Error! Could not read the reference genome at {path} ({err}). It must be "
+    "BGZF-compressed (not plain gzip or unzipped); rebuild it with "
+    "tools/make_bgzf_genome.py (see README).")
+
 WARN_NO_ANNOTATION = (
     "RefSeq annotation not found at {path}; exon numbers, the splice-adjacent "
     "flag, and the codon/position checks were skipped (marked 'unverifiable').")
@@ -177,10 +183,14 @@ def check_codon(chrom_seq, c_pos, pos0, alt, tx, hgvs_p):
 
 # Data loading
 def load_genome():
-    if not config.GENOME_FASTA.exists():
-        raise RuntimeError(MSG_NO_GENOME.format(path=config.GENOME_FASTA))
+    path = config.GENOME_FASTA
+    if not path.exists():
+        raise RuntimeError(MSG_NO_GENOME.format(path=path))
     from pyfaidx import Fasta        # imported here so tests need no pyfaidx
-    return Fasta(str(config.GENOME_FASTA), sequence_always_upper=True)
+    try:
+        return Fasta(str(path), sequence_always_upper=True)
+    except Exception as err:         # pyfaidx raises several types for bad files
+        raise RuntimeError(MSG_BAD_GENOME.format(path=path, err=err)) from err
 
 
 def load_transcripts(names, path=None):
