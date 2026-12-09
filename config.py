@@ -116,9 +116,17 @@ EDITORS = {
     },
 }
 
-# Prime editing output (TBD, Phase V)
+# Prime editing via local OptiPrime (Phase V)
+# The tool lives outside the repo (see README for how to rebuild it).
 PE_MAX_OUTPUTS = 50     # max pegRNA/ngRNA designs reported per variant
+OPTIPRIME_SRC = DATA_DIR / "tools" / "optiprime-src"
+OPTIPRIME_PYTHON = DATA_DIR / "tools" / "optiprime-env" / "bin" / "python"
+OPTIPRIME_TIMEOUT_SECONDS = 3600
 
+PE_PAD_UPSTREAM = 4              # bases before the protospacer (tool requirement)
+PE_DOWNSTREAM_AFTER_PAM = 60     # bases after the PAM; must exceed the longest RTT
+PE_MIN_NICK_TO_EDIT = 1          # 1 = edit is the first base after the nick
+PE_MAX_NICK_TO_EDIT = 30         # TBD: confirm against the tool's longest RTT (d + 8)
 
 # Config validation
 def check_config():
@@ -148,7 +156,13 @@ def check_config():
                          "PROTOSPACER_LENGTH + PAM_LENGTH - 1.") 
     if SPLICE_WINDOW < 1:
         raise ValueError("config: SPLICE_WINDOW must be at least 1.")
-    
+    if EDITORS["PE"]["cas_variants"] != ["SpCas9"]:
+        raise ValueError("config: OptiPrime designs SpCas9 (NGG) pegRNAs only.")
+    if not 1 <= PE_MIN_NICK_TO_EDIT <= PE_MAX_NICK_TO_EDIT:
+        raise ValueError("config: need 1 <= PE_MIN_NICK_TO_EDIT <= PE_MAX_NICK_TO_EDIT.")
+    if DNA_FLANK_PE < max(PE_MAX_NICK_TO_EDIT + PE_PAD_UPSTREAM + PROTOSPACER_LENGTH,
+                          PE_DOWNSTREAM_AFTER_PAM + PAM_LENGTH + 3):
+        raise ValueError("config: DNA_FLANK_PE is too small for the prime-editing window.")
 
 if not config_checked:
     check_config()
