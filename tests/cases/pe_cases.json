@@ -1,0 +1,14 @@
+{
+  "example": {
+    "unedited": "AGAAGAAGTCACTGGTGGGCTGTGAGGCAACTCACTTCAGCTCCTCAGGGTCAGCATTCTTGATCCCTGAAGTGA",
+    "edit_index": 33, "wt": "G", "mut": "A",
+    "protospacer": "GAAGTCACTGGTGGGCTGTG", "pam": "AGG", "distance": 13,
+    "results": [
+      {"pegRNA_name": "PE_R21_P5", "edit_name": "PE", "RTT_len": 21, "PBS_len": 5, "spacer": "GAAGTCACTGGTGGGCTGTG", "RTT": "AGCTGAAGCGAGTTGCCTCAC", "PBS": "AGCCC", "OptiPrime_score": 0.10503505021333695},
+      {"pegRNA_name": "PE_R21_P6", "edit_name": "PE", "RTT_len": 21, "PBS_len": 6, "spacer": "GAAGTCACTGGTGGGCTGTG", "RTT": "AGCTGAAGCGAGTTGCCTCAC", "PBS": "AGCCCA", "OptiPrime_score": 0.17084521651268006},
+      {"pegRNA_name": "PE_R21_P7", "edit_name": "PE", "RTT_len": 21, "PBS_len": 7, "spacer": "GAAGTCACTGGTGGGCTGTG", "RTT": "AGCTGAAGCGAGTTGCCTCAC", "PBS": "AGCCCAC", "OptiPrime_score": 0.2851574271917343},
+      {"pegRNA_name": "PE_R21_P8", "edit_name": "PE", "RTT_len": 21, "PBS_len": 8, "spacer": "GAAGTCACTGGTGGGCTGTG", "RTT": "AGCTGAAGCGAGTTGCCTCAC", "PBS": "AGCCCACC", "OptiPrime_score": 0.318659108877182},
+      {"pegRNA_name": "PE_R26_P13", "edit_name": "PE", "RTT_len": 26, "PBS_len": 13, "spacer": "GAAGTCACTGGTGGGCTGTG", "RTT": "TGAGGAGCTGAAGCGAGTTGCCTCAC", "PBS": "AGCCCACCAGTGA", "OptiPrime_score": 0.42846713662147523}
+    ]
+  }
+}
