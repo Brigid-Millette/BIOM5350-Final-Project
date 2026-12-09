@@ -3,7 +3,7 @@ import sys
 import pandas as pd
 
 import config
-from pipeline import (user_inputs, clinvar_searcher, gnomad_searcher, match_clinvar_and_gnomad, dna_context_extractor, be_evaluator, pe_evaluator)
+from pipeline import (user_inputs, clinvar_searcher, gnomad_searcher, match_clinvar_and_gnomad, dna_context_extractor, be_evaluator, pe_evaluator, output_writer)
 
 
 def show(df, rows=10):
@@ -48,26 +48,12 @@ def main():
     for w in warnings:
         print(f"Warning: {w}")
 
-    print()
-    show(variants, rows=inputs["n"] or 10)
-    with pd.option_context("display.max_columns", None, "display.width", 220):
-        print(guides[["hgvs_c", "editor_type", "edit_strand", "guide_name",
-                      "protospacer_marked", "pam", "compatible_cas_variants"]].head(14))
-    if len(pe_designs):
-        with pd.option_context("display.max_columns", None, "display.width", 220):
-            print(pe_designs.groupby(
-                ["hgvs_c", "protospacer_strand_transcript", "protospacer", "pam",
-                 "nick_to_edit_distance"])["OptiPrime_score"]
-                .agg(n="size", best="max").sort_values("best", ascending=False)
-                .head(15))
-    if len(pe_designs):
-        with pd.option_context("display.max_columns", None, "display.width", 250):
-            print(pe_designs[["hgvs_c", "protospacer", "pam", "edit_name", "RTT_len",
-                              "PBS_len", "silent_edits", "OptiPrime_score"]].head(8))
+    path = output_writer.write_workbook(variants, guides, pe_designs, inputs, warnings)
+    print(f"\nScreen design workbook: {path}")
     if inputs["mode"] == "top_n":
-        path = match_clinvar_and_gnomad.save_table(variants, inputs)
-        print(f"\nSaved {len(variants)} variants to {path}")
-
-        
+        csv = match_clinvar_and_gnomad.save_table(variants, inputs)
+        print(f"Variant table (CSV): {csv}")
+    
+       
 if __name__ == "__main__":
     main()
